@@ -1,0 +1,15 @@
+# OpenSCAD generated/exported files
+*.stl
+*.off
+*.amf
+*.3mf
+*.csg
+*.echo
+
+# OpenSCAD backup files
+*.scad~
+*.scad.bak
+
+# OS junk
+.DS_Store
+Thumbs.db
