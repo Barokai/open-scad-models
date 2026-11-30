@@ -12,13 +12,22 @@
 $fn = 64;
 
 // --- View ---
-view = "assembly";   // "print" = single bracket for STL export, "assembly" = mounted preview with soundbar
+view = "print";   // "print" = single bracket for STL export, "assembly" = mounted preview with soundbar
 
 // --- Soundbar (Sony SA-S350, spec values) ---
 bar_w = 900;      // width (assembly preview only)
 bar_h = 64;       // height
 bar_d = 88;       // depth
-wall_gap = 50;    // soundbar rear face to wall
+
+// --- Distance soundbar rear face to wall ---
+// Allowed range: wall_gap_min .. wall_gap_max (checked by assert below).
+// The minimum is derived further down from what the bracket itself needs (pilot hole for the
+// keyhole screw + wall skin) and the space for cables behind the bar. The slider range is only
+// a hint for the Customizer.
+wall_gap        = 50;   // [25:1:50]
+wall_gap_max    = 50;   // original design distance; the arm is not designed/checked for more reach
+cable_space     = 5;    // room needed behind the bar for cables (plugs sit in a recess in the bar)
+cable_channel_d = 40;   // depth of the wall cable channel behind the bar (assembly preview + warning only)
 
 // Rear keyholes (from Sony manual + measurement)
 keyhole_spacing       = 737;  // 2 x 368.5 mm, centre to centre
@@ -27,8 +36,11 @@ keyhole_slot_top      = 20;   // upper end of the narrow slot, measured from the
 keyhole_slot_w        = 5;    // width of the narrow slot
 peg_margin            = 1.0;  // gap between peg shank and upper end of slot when the bar rests on the shelf
 peg_screw_d           = 4;    // screw recommended by Sony (4 mm, > 30 mm long)
+peg_screw_len         = 30;   // length of the keyhole screw you will use
+peg_protrusion        = 10.5; // head distance from the post face (Sony: 10-11 mm from the wall)
+peg_tip_clear         = 2;    // extra pilot depth beyond the screw tip
 peg_pilot_d           = 3.3;  // pilot hole for a 4 mm wood/chipboard screw in PETG/ASA
-peg_pilot_depth       = 26;   // pilot depth into the post (screw protrudes 10-11 mm, rest in plastic)
+post_back_skin        = 3;    // solid material kept between pilot hole end and the wall face
 
 // --- Bracket body ---
 bracket_w     = 30;   // bracket width along the wall (= print height)
@@ -38,7 +50,7 @@ post_above_peg = 6.5; // post material above the peg screw centre
 shelf_t       = 8;    // shelf thickness below the bar
 shelf_under   = 40;   // how far the shelf reaches under the bar (from its rear face), used when lip is off
 gusset_wall_v = -22;  // where the under-shelf gusset meets the wall plate (keeps lower screw reachable)
-gusset_end_u  = 80;   // where the gusset underside meets the shelf underside
+gusset_past_post = 30; // gusset underside meets the shelf underside this far in front of the post face
 fillet_r      = 4;    // fillet radius on inside corners (arm-to-plate joint)
 edge_r        = 1;    // rounding of outside corners
 
@@ -62,7 +74,13 @@ lip_t         = 4;
 lip_clear     = 0.5;  // gap between bar front and lip
 
 // ---------------- Derived values ----------------
+// Minimum wall gap: the post must hold the keyhole screw's pilot hole (screw length minus
+// protrusion, plus tip clearance) with a solid skin towards the wall, and the cables need room.
+// Everything else in the post (countersunk wall screw seat, screwdriver tunnel) fits in less.
+peg_pilot_depth = peg_screw_len - peg_protrusion + peg_tip_clear;
+wall_gap_min = ceil(max(cable_space, peg_pilot_depth + post_back_skin, plate_t + 10));
 post_u      = wall_gap;                                        // post front face = bar rear face
+gusset_end_u = post_u + gusset_past_post;
 peg_v       = bar_h - keyhole_slot_top - keyhole_slot_w/2 - peg_margin; // peg screw centre (bar resting)
 keyhole_v   = bar_h - keyhole_from_top;                        // large hole centre
 keyhole_drop = peg_v - keyhole_v;                              // how far the bar drops after hooking on
@@ -73,11 +91,16 @@ bracket_offset = (bar_w - keyhole_spacing) / 2;               // bar end to brac
 
 csk_h = (screw_head_d + csk_extra - screw_clear) / 2;         // 90 deg countersink depth
 
+assert(wall_gap >= wall_gap_min, str("wall_gap ", wall_gap, " is below the minimum of ", wall_gap_min, " mm (keyhole screw pilot hole / cable space)"));
+if (wall_gap < cable_channel_d)
+    echo(str("WARNING: wall_gap ", wall_gap, " mm is less than the cable channel depth (", cable_channel_d, " mm); the bar will hit the channel"));
+assert(wall_gap <= wall_gap_max, str("wall_gap ", wall_gap, " is above the maximum of ", wall_gap_max, " mm"));
 assert(post_top < bar_h, "Post would stick out above the soundbar's top edge");
 assert(!lip_enabled || lip_h < keyhole_drop, "Lip is taller than the keyhole drop; the bar could not be hung");
 assert(lower_screw_v - slot_travel - screw_head_d/2 > plate_bot, "Lower screw head too close to plate bottom");
 assert(upper_screw_v + slot_travel + access_d/2 < peg_v - peg_pilot_d/2 - 3, "Upper screw tunnel collides with peg hole");
 
+echo(str("Wall gap: ", wall_gap, " mm (allowed ", wall_gap_min, " .. ", wall_gap_max, " mm)"));
 echo(str("Peg screw centre: ", peg_v, " mm above bar bottom (", bar_h - peg_v, " mm below top)"));
 echo(str("Keyhole drop when hanging the bar: ", keyhole_drop, " mm"));
 echo(str("Bracket height: ", post_top - plate_bot, " mm, reach from wall: ", shelf_end, " mm, width: ", bracket_w, " mm"));
@@ -164,11 +187,11 @@ module assembly() {
     %translate([-bar_w / 2, wall_gap, 0]) cube([bar_w, bar_d, bar_h]);
     // peg screws
     for (s = [-1, 1])
-        color("Silver") translate([s * keyhole_spacing / 2, wall_gap - 19, peg_v])
-            rotate([-90, 0, 0]) { cylinder(d = peg_screw_d, h = 30); translate([0, 0, 29]) cylinder(d = 8, h = 2.5); }
+        color("Silver") translate([s * keyhole_spacing / 2, wall_gap + peg_protrusion - peg_screw_len, peg_v])
+            rotate([-90, 0, 0]) { cylinder(d = peg_screw_d, h = peg_screw_len); translate([0, 0, peg_screw_len - 1]) cylinder(d = 8, h = 2.5); }
     // wall, vertical cable channel, horizontal cable channel below, TV above
     %translate([-bar_w / 2 - 100, -5, -60]) cube([bar_w + 200, 5, 180]);
-    %translate([-30, 0, -50]) cube([60, 40, 160]);
+    %translate([-30, 0, -50]) cube([60, cable_channel_d, 160]);
     %translate([-bar_w / 2 - 100, 0, -60]) cube([bar_w + 200, 30, 10]);
     %translate([-bar_w / 2 - 50, 0, 110]) cube([bar_w + 100, 60, 10]);
 }
