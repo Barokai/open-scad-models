@@ -1,0 +1,177 @@
+// Soundbar Wall Bracket - Sony HT-S350 / SA-S350 bar speaker
+// Two identical brackets (the profile is symmetric, so left == right).
+// Each bracket: 2 wall screws, padded shelf under the bar, and a rear post
+// that carries a 4 mm screw hooking into the bar's rear keyhole.
+//
+// Coordinates used for the PROFILE (side view of a mounted bracket):
+//   u = distance from the wall (mm), v = height above the soundbar's bottom face (mm)
+// The model is generated directly in PRINT ORIENTATION: the side profile lies flat
+// on the bed (bed X = u, bed Y = v) and the bracket width is the print height (Z).
+// Layers therefore run parallel to the arm and the wall plate, never across them.
+
+$fn = 64;
+
+// --- View ---
+view = "assembly";   // "print" = single bracket for STL export, "assembly" = mounted preview with soundbar
+
+// --- Soundbar (Sony SA-S350, spec values) ---
+bar_w = 900;      // width (assembly preview only)
+bar_h = 64;       // height
+bar_d = 88;       // depth
+wall_gap = 50;    // soundbar rear face to wall
+
+// Rear keyholes (from Sony manual + measurement)
+keyhole_spacing       = 737;  // 2 x 368.5 mm, centre to centre
+keyhole_from_top      = 32;   // centre of the large (12 mm) hole, measured from the bar's top edge
+keyhole_slot_top      = 20;   // upper end of the narrow slot, measured from the top edge
+keyhole_slot_w        = 5;    // width of the narrow slot
+peg_margin            = 1.0;  // gap between peg shank and upper end of slot when the bar rests on the shelf
+peg_screw_d           = 4;    // screw recommended by Sony (4 mm, > 30 mm long)
+peg_pilot_d           = 3.3;  // pilot hole for a 4 mm wood/chipboard screw in PETG/ASA
+peg_pilot_depth       = 26;   // pilot depth into the post (screw protrudes 10-11 mm, rest in plastic)
+
+// --- Bracket body ---
+bracket_w     = 30;   // bracket width along the wall (= print height)
+plate_t       = 6;    // wall plate thickness (and screw-head seat depth)
+below_limit   = 45;   // bracket may reach at most this far below the bar's bottom face
+post_above_peg = 6.5; // post material above the peg screw centre
+shelf_t       = 8;    // shelf thickness below the bar
+shelf_under   = 40;   // how far the shelf reaches under the bar (from its rear face), used when lip is off
+gusset_wall_v = -22;  // where the under-shelf gusset meets the wall plate (keeps lower screw reachable)
+gusset_end_u  = 80;   // where the gusset underside meets the shelf underside
+fillet_r      = 4;    // fillet radius on inside corners (arm-to-plate joint)
+edge_r        = 1;    // rounding of outside corners
+
+// --- Wall screws (concrete/brick, 5 mm countersunk screw + 6 mm plug) ---
+screw_clear   = 5.5;  // shank clearance
+screw_head_d  = 10;   // countersunk head diameter (90 deg)
+csk_extra     = 0.5;  // countersink slightly deeper so the head sits flush/below
+slot_travel   = 3;    // +/- vertical adjustment
+upper_screw_v = 22;   // upper screw height above bar bottom (reached through a tunnel in the post)
+lower_screw_v = -34;  // lower screw height (below the gusset)
+access_d      = 11;   // tunnel / clearance for screw head and screwdriver
+
+// --- Felt / rubber pad recesses ---
+pad_depth     = 1.0;
+pad_margin    = 2.0;  // un-recessed rim around each pad pocket
+
+// --- Optional front lip (off by default, the keyhole screw already retains the bar) ---
+lip_enabled   = false;
+lip_h         = 6;    // must stay below the keyhole drop (see echo) so the bar can be hung
+lip_t         = 4;
+lip_clear     = 0.5;  // gap between bar front and lip
+
+// ---------------- Derived values ----------------
+post_u      = wall_gap;                                        // post front face = bar rear face
+peg_v       = bar_h - keyhole_slot_top - keyhole_slot_w/2 - peg_margin; // peg screw centre (bar resting)
+keyhole_v   = bar_h - keyhole_from_top;                        // large hole centre
+keyhole_drop = peg_v - keyhole_v;                              // how far the bar drops after hooking on
+post_top    = peg_v + post_above_peg;
+plate_bot   = -below_limit;
+shelf_end   = lip_enabled ? post_u + bar_d + lip_clear + lip_t : post_u + shelf_under;
+bracket_offset = (bar_w - keyhole_spacing) / 2;               // bar end to bracket centre
+
+csk_h = (screw_head_d + csk_extra - screw_clear) / 2;         // 90 deg countersink depth
+
+assert(post_top < bar_h, "Post would stick out above the soundbar's top edge");
+assert(!lip_enabled || lip_h < keyhole_drop, "Lip is taller than the keyhole drop; the bar could not be hung");
+assert(lower_screw_v - slot_travel - screw_head_d/2 > plate_bot, "Lower screw head too close to plate bottom");
+assert(upper_screw_v + slot_travel + access_d/2 < peg_v - peg_pilot_d/2 - 3, "Upper screw tunnel collides with peg hole");
+
+echo(str("Peg screw centre: ", peg_v, " mm above bar bottom (", bar_h - peg_v, " mm below top)"));
+echo(str("Keyhole drop when hanging the bar: ", keyhole_drop, " mm"));
+echo(str("Bracket height: ", post_top - plate_bot, " mm, reach from wall: ", shelf_end, " mm, width: ", bracket_w, " mm"));
+echo(str("Bracket centre from each bar end: ", bracket_offset, " mm"));
+
+// ---------------- Geometry ----------------
+
+module profile_raw() {
+    union() {
+        // wall plate (below the shelf)
+        translate([0, plate_bot]) square([plate_t, -plate_bot]);
+        // post block between wall and bar rear face
+        translate([0, -shelf_t]) square([post_u, post_top + shelf_t]);
+        // shelf under the bar
+        translate([0, -shelf_t]) square([shelf_end, shelf_t]);
+        // gusset under the shelf
+        polygon([[0, gusset_wall_v], [0, -shelf_t], [gusset_end_u, -shelf_t]]);
+        // optional front lip
+        if (lip_enabled)
+            translate([shelf_end - lip_t, -shelf_t]) square([lip_t, shelf_t + lip_h]);
+    }
+}
+
+module profile2d() {
+    difference() {
+        offset(r = edge_r) offset(delta = -edge_r)      // round outside corners
+        offset(r = -fillet_r) offset(delta = fillet_r)  // fillet inside corners
+            profile_raw();
+        // keep the seat for the bar perfectly square (sharp inside corner)
+        translate([post_u, 0])
+            square([lip_enabled ? bar_d + lip_clear : 500, 500]);
+    }
+}
+
+// slot / stadium along v, axis along u (= print X), from u0 to u1
+module slot_u(d, travel, v, u0, u1) {
+    hull() for (s = [-1, 1])
+        translate([u0, v + s * travel, bracket_w / 2])
+            rotate([0, 90, 0]) cylinder(d = d, h = u1 - u0);
+}
+
+// countersunk, vertically slotted wall screw hole with screwdriver access in front
+module wall_screw(v) {
+    slot_u(screw_clear, slot_travel, v, -1, plate_t + 0.01);
+    hull() for (s = [-1, 1])
+        translate([plate_t - csk_h, v + s * slot_travel, bracket_w / 2])
+            rotate([0, 90, 0]) cylinder(d1 = screw_clear, d2 = screw_head_d + csk_extra, h = csk_h + 0.01);
+    slot_u(access_d, slot_travel, v, plate_t, shelf_end + 10);
+}
+
+module bracket() {
+    difference() {
+        linear_extrude(height = bracket_w) profile2d();
+
+        wall_screw(upper_screw_v);
+        wall_screw(lower_screw_v);
+
+        // pilot hole for the 4 mm keyhole screw
+        translate([post_u - peg_pilot_depth, peg_v, bracket_w / 2])
+            rotate([0, 90, 0]) cylinder(d = peg_pilot_d, h = peg_pilot_depth + 1, $fn = 32);
+
+        // pad recess on the shelf top
+        shelf_pad_end = lip_enabled ? post_u + bar_d + lip_clear - pad_margin : shelf_end - pad_margin;
+        translate([post_u + pad_margin, -pad_depth, pad_margin])
+            cube([shelf_pad_end - post_u - pad_margin, pad_depth + 0.01, bracket_w - 2 * pad_margin]);
+
+        // pad recess on the post face (bar rear face rests here)
+        translate([post_u - pad_depth, pad_margin, pad_margin])
+            cube([pad_depth + 0.01, post_top - 2 * pad_margin, bracket_w - 2 * pad_margin]);
+    }
+}
+
+// print coords (X=u, Y=v, Z=width) -> world coords (X=along wall, Y=from wall, Z=height)
+module mounted() {
+    multmatrix([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]]) children();
+}
+
+module assembly() {
+    for (s = [-1, 1])
+        translate([s * keyhole_spacing / 2 - bracket_w / 2, 0, 0])
+            mounted() color("SteelBlue") bracket();
+
+    // soundbar
+    %translate([-bar_w / 2, wall_gap, 0]) cube([bar_w, bar_d, bar_h]);
+    // peg screws
+    for (s = [-1, 1])
+        color("Silver") translate([s * keyhole_spacing / 2, wall_gap - 19, peg_v])
+            rotate([-90, 0, 0]) { cylinder(d = peg_screw_d, h = 30); translate([0, 0, 29]) cylinder(d = 8, h = 2.5); }
+    // wall, vertical cable channel, horizontal cable channel below, TV above
+    %translate([-bar_w / 2 - 100, -5, -60]) cube([bar_w + 200, 5, 180]);
+    %translate([-30, 0, -50]) cube([60, 40, 160]);
+    %translate([-bar_w / 2 - 100, 0, -60]) cube([bar_w + 200, 30, 10]);
+    %translate([-bar_w / 2 - 50, 0, 110]) cube([bar_w + 100, 60, 10]);
+}
+
+if (view == "assembly") assembly();
+else bracket();
