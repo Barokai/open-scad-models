@@ -48,9 +48,11 @@ plate_t       = 6;    // wall plate thickness (and screw-head seat depth)
 below_limit   = 45;   // bracket may reach at most this far below the bar's bottom face
 post_above_peg = 6.5; // post material above the peg screw centre
 shelf_t       = 8;    // shelf thickness below the bar
-shelf_under   = 40;   // how far the shelf reaches under the bar (from its rear face), used when lip is off
+shelf_under   = 60;   // [30:1:88] how far the shelf reaches under the bar, from its rear face (used when lip is off)
+bar_cog_from_rear = bar_d / 2; // centre of gravity of the bar, measured from its rear face (assumed centred)
+cog_margin    = 10;   // shelf should reach at least this far past the centre of gravity
 gusset_wall_v = -22;  // where the under-shelf gusset meets the wall plate (keeps lower screw reachable)
-gusset_past_post = 30; // gusset underside meets the shelf underside this far in front of the post face
+gusset_tip_len = 10;  // flat (un-gusseted) length at the front of the shelf
 fillet_r      = 4;    // fillet radius on inside corners (arm-to-plate joint)
 edge_r        = 1;    // rounding of outside corners
 
@@ -80,7 +82,7 @@ lip_clear     = 0.5;  // gap between bar front and lip
 peg_pilot_depth = peg_screw_len - peg_protrusion + peg_tip_clear;
 wall_gap_min = ceil(max(cable_space, peg_pilot_depth + post_back_skin, plate_t + 10));
 post_u      = wall_gap;                                        // post front face = bar rear face
-gusset_end_u = post_u + gusset_past_post;
+gusset_end_u = post_u + shelf_under - gusset_tip_len;
 peg_v       = bar_h - keyhole_slot_top - keyhole_slot_w/2 - peg_margin; // peg screw centre (bar resting)
 keyhole_v   = bar_h - keyhole_from_top;                        // large hole centre
 keyhole_drop = peg_v - keyhole_v;                              // how far the bar drops after hooking on
@@ -96,6 +98,11 @@ if (wall_gap < cable_channel_d)
     echo(str("WARNING: wall_gap ", wall_gap, " mm is less than the cable channel depth (", cable_channel_d, " mm); the bar will hit the channel"));
 assert(wall_gap <= wall_gap_max, str("wall_gap ", wall_gap, " is above the maximum of ", wall_gap_max, " mm"));
 assert(post_top < bar_h, "Post would stick out above the soundbar's top edge");
+assert(shelf_under <= bar_d, "Shelf would stick out in front of the soundbar (use lip_enabled for a full-depth shelf)");
+assert(shelf_under > gusset_tip_len + 10, "Shelf too short for the gusset");
+if (!lip_enabled && shelf_under < bar_cog_from_rear + cog_margin)
+    echo(str("WARNING: shelf reaches only ", shelf_under, " mm under the bar; centre of gravity is at ", bar_cog_from_rear,
+             " mm, so the bar leans on the keyhole screws instead of standing on the shelf"));
 assert(!lip_enabled || lip_h < keyhole_drop, "Lip is taller than the keyhole drop; the bar could not be hung");
 assert(lower_screw_v - slot_travel - screw_head_d/2 > plate_bot, "Lower screw head too close to plate bottom");
 assert(upper_screw_v + slot_travel + access_d/2 < peg_v - peg_pilot_d/2 - 3, "Upper screw tunnel collides with peg hole");
@@ -103,6 +110,7 @@ assert(upper_screw_v + slot_travel + access_d/2 < peg_v - peg_pilot_d/2 - 3, "Up
 echo(str("Wall gap: ", wall_gap, " mm (allowed ", wall_gap_min, " .. ", wall_gap_max, " mm)"));
 echo(str("Peg screw centre: ", peg_v, " mm above bar bottom (", bar_h - peg_v, " mm below top)"));
 echo(str("Keyhole drop when hanging the bar: ", keyhole_drop, " mm"));
+echo(str("Shelf under the bar: ", lip_enabled ? bar_d : shelf_under, " of ", bar_d, " mm (centre of gravity at ", bar_cog_from_rear, " mm)"));
 echo(str("Bracket height: ", post_top - plate_bot, " mm, reach from wall: ", shelf_end, " mm, width: ", bracket_w, " mm"));
 echo(str("Bracket centre from each bar end: ", bracket_offset, " mm"));
 
