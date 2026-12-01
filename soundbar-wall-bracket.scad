@@ -16,7 +16,8 @@ view = "print";   // "print" = single bracket for STL export, "assembly" = mount
 
 // --- Soundbar (Sony SA-S350, spec values) ---
 bar_w = 900;      // width (assembly preview only)
-bar_h = 64;       // height
+bar_h = 60;       // body height WITHOUT feet: the body rests on the shelf (Sony's 64 mm includes ~4 mm feet,
+                  // which sit outside the bracket area). All heights below are measured from the body's underside.
 bar_d = 88;       // depth
 
 // --- Distance soundbar rear face to wall ---
@@ -61,13 +62,23 @@ screw_clear   = 5.5;  // shank clearance
 screw_head_d  = 10;   // countersunk head diameter (90 deg)
 csk_extra     = 0.5;  // countersink slightly deeper so the head sits flush/below
 slot_travel   = 3;    // +/- vertical adjustment
-upper_screw_v = 22;   // upper screw height above bar bottom (reached through a tunnel in the post)
+upper_screw_v = 20;   // upper screw height above bar bottom (reached through a tunnel in the post)
 lower_screw_v = -34;  // lower screw height (below the gusset)
 access_d      = 11;   // tunnel / clearance for screw head and screwdriver
 
 // --- Felt / rubber pad recesses ---
 pad_depth     = 1.0;
 pad_margin    = 2.0;  // un-recessed rim around each pad pocket
+
+// --- Notch for the small knob on the bar's rear face (below each keyhole, 12 mm wide) ---
+// Runs across the full bracket width, so it fits whichever side the knob is offset to
+// and the same bracket still works left and right. It also covers the height the knob
+// passes through while the bar is lowered onto the keyhole screws. Set knob_enabled = false to disable.
+knob_enabled     = true;
+knob_top_from_top = 46;  // knob top edge, measured from the bar's top edge
+knob_bot_from_top = 49;  // knob bottom edge, measured from the bar's top edge
+knob_protrusion  = 6.5;  // how far the knob stands out from the rear face
+knob_clear       = 1.5;  // clearance around the knob (height and depth)
 
 // --- Optional front lip (off by default, the keyhole screw already retains the bar) ---
 lip_enabled   = false;
@@ -98,7 +109,15 @@ if (wall_gap < cable_channel_d)
     echo(str("WARNING: wall_gap ", wall_gap, " mm is less than the cable channel depth (", cable_channel_d, " mm); the bar will hit the channel"));
 assert(wall_gap <= wall_gap_max, str("wall_gap ", wall_gap, " is above the maximum of ", wall_gap_max, " mm"));
 assert(post_top < bar_h, "Post would stick out above the soundbar's top edge");
-assert(shelf_under <= bar_d, "Shelf would stick out in front of the soundbar (use lip_enabled for a full-depth shelf)");
+// knob notch: from the knob's resting position up to where it is while the bar is still lifted by keyhole_drop
+knob_notch_v0 = bar_h - knob_bot_from_top - knob_clear;
+knob_notch_v1 = bar_h - knob_top_from_top + keyhole_drop + knob_clear;
+knob_notch_d  = knob_protrusion + knob_clear;
+post_pad_bot  = (knob_enabled ? knob_notch_v1 : 0) + pad_margin;
+assert(!knob_enabled || knob_notch_v0 >= 0, "Knob notch would cut into the shelf");
+assert(!knob_enabled || post_top - pad_margin - post_pad_bot >= 10, "Knob notch leaves too little post face for the bar to rest against");
+assert(!knob_enabled || knob_notch_d < wall_gap - plate_t - 5, "Knob notch too deep for this wall gap");
+assert(shelf_under <= bar_d,"Shelf would stick out in front of the soundbar (use lip_enabled for a full-depth shelf)");
 assert(shelf_under > gusset_tip_len + 10, "Shelf too short for the gusset");
 if (!lip_enabled && shelf_under < bar_cog_from_rear + cog_margin)
     echo(str("WARNING: shelf reaches only ", shelf_under, " mm under the bar; centre of gravity is at ", bar_cog_from_rear,
@@ -109,6 +128,7 @@ assert(upper_screw_v + slot_travel + access_d/2 < peg_v - peg_pilot_d/2 - 3, "Up
 
 echo(str("Wall gap: ", wall_gap, " mm (allowed ", wall_gap_min, " .. ", wall_gap_max, " mm)"));
 echo(str("Peg screw centre: ", peg_v, " mm above bar bottom (", bar_h - peg_v, " mm below top)"));
+echo(str("Knob notch: ", knob_notch_v0, " .. ", knob_notch_v1, " mm above bar bottom, ", knob_notch_d, " mm deep (enabled: ", knob_enabled, ")"));
 echo(str("Keyhole drop when hanging the bar: ", keyhole_drop, " mm"));
 echo(str("Shelf under the bar: ", lip_enabled ? bar_d : shelf_under, " of ", bar_d, " mm (centre of gravity at ", bar_cog_from_rear, " mm)"));
 echo(str("Bracket height: ", post_top - plate_bot, " mm, reach from wall: ", shelf_end, " mm, width: ", bracket_w, " mm"));
@@ -140,6 +160,10 @@ module profile2d() {
         // keep the seat for the bar perfectly square (sharp inside corner)
         translate([post_u, 0])
             square([lip_enabled ? bar_d + lip_clear : 500, 500]);
+        // notch for the knob on the bar's rear face
+        if (knob_enabled)
+            translate([post_u - knob_notch_d, knob_notch_v0])
+                square([knob_notch_d + 0.01, knob_notch_v1 - knob_notch_v0]);
     }
 }
 
@@ -176,8 +200,8 @@ module bracket() {
             cube([shelf_pad_end - post_u - pad_margin, pad_depth + 0.01, bracket_w - 2 * pad_margin]);
 
         // pad recess on the post face (bar rear face rests here)
-        translate([post_u - pad_depth, pad_margin, pad_margin])
-            cube([pad_depth + 0.01, post_top - 2 * pad_margin, bracket_w - 2 * pad_margin]);
+        translate([post_u - pad_depth, post_pad_bot, pad_margin])
+            cube([pad_depth + 0.01, post_top - pad_margin - post_pad_bot, bracket_w - 2 * pad_margin]);
     }
 }
 
