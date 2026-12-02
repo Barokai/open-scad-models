@@ -48,7 +48,8 @@ nm_module_h     = 3.1;    // module height above the PCB top
 nm_module_ant   = 6.5;    // PCB-antenna part of the module (top end, no metal shield)
 nm_usb_overhang = 1.0;    // USB-C receptacle sticks out this far beyond the bottom PCB edge
 nm_usb_axis_h   = 1.6;    // USB-C axis above the PCB top (top-mounted receptacle, 3.2 mm tall)
-nm_btn_dx       = 7.5;    // BOOT (left) and EN (right): centre distance from the board centre line
+nm_btn_dx       = 9.0;    // BOOT (left) and EN (right): centre distance from the board centre line
+                          // (first print at 7.5 was 1-2 mm too far in)
 nm_btn_y        = 3.5;    // button centres above the bottom (USB) PCB edge
 
 // --- CC1101 "433M V2.0" (2x4 header at one short edge, SMA at the other) ---
@@ -60,9 +61,16 @@ cc_hole_d        = 2.5;   // the two mounting holes near the SMA edge
 cc_hole_from_sma = 8;     // hole centres measured from the SMA edge
 cc_hole_spacing  = 10;    // centre distance of the two holes (centred on the width)
 cc_pegs          = true;  // locating pegs in the mounting holes (false = flat pillar tops)
+cc_peg_d         = cc_hole_d - 0.15; // straight peg, snug in the hole (raise it if the board still wobbles)
+cc_lip_w         = 1.5;   // lip beside the CC1101's left edge on the left pillar (0 = none)
+cc_right_clear   = 0.3;   // CC1101 right edge to the right wall (the wall is the right-hand stop)
 sma_flange_l     = 2.0;   // SMA jack flange beyond the PCB edge; the wall starts right after it
 sma_axis_h       = 0.6;   // SMA axis above the CC1101 PCB top
-sma_slot_w       = 10;    // antenna slot width: passes the antenna's coupling nut (8 mm AF = 9.2 mm across corners)
+sma_jack_d       = 6.4;   // SMA jack body/thread where it passes the wall (1/4"-36 thread = 6.35 mm);
+                          // the antenna's coupling nut stays outside the wall
+sma_clear        = 0.3;   // clearance per side around the jack in the slot
+sma_clamp        = true;  // tongue on the lid with a half-round notch that holds the jack from above
+sma_clamp_gap    = 1.0;   // tongue ends this far above the jack axis (avoids paper-thin tips)
 cc_gap           = 5;     // gap between NodeMCU and CC1101 PCB edges
 
 // --- USB-C cable (plug overmould) ---
@@ -109,7 +117,7 @@ side_vent_pitch = 4.5;
 
 // --- BOOT / EN access ---
 button_holes  = true;  // holes in the lid for a paperclip
-button_hole_d = 3.5;
+button_hole_d = 4.0;
 
 // ---------------- Derived values ----------------
 dupont_below_pcb = header_spacer_h + dupont_housing_l;
@@ -124,7 +132,8 @@ cc_x0 = nm_x0 + nm_w + cc_gap;                     // CC1101 PCB left edge
 cc_y1 = inner_top - sma_flange_l;                  // CC1101 SMA edge
 cc_y0 = cc_y1 - cc_l;                              // CC1101 header edge
 cc_xc = cc_x0 + cc_w / 2;
-out_w = cc_x0 + cc_w + pcb_clear + wall;
+out_w = cc_x0 + cc_w + cc_right_clear + wall;
+sma_slot_w = sma_jack_d + 2 * sma_clear;
 
 pcb_z  = floor_t + dupont_below_pcb + wire_bend;   // underside of both PCBs
 nm_top = pcb_z + nm_t;
@@ -171,6 +180,8 @@ assert(nm_pillar_dx + pillar_d / 2 < nm_row_spacing / 2 - dupont_w / 2 - 0.5,
 assert(wall + fit + skirt_t < nm_left_x - 0.32 - 0.3, "Lid skirt hits the NodeMCU's left header pins");
 assert(rim - skirt_h > cc_top + cc_comp_h, "Lid skirt hits the CC1101 components");
 assert(sma_z - sma_slot_w / 2 > floor_t + 2, "Antenna slot reaches into the floor");
+assert(cc_x0 - fit - cc_lip_w > nm_x0 + nm_w + 1, "CC1101 edge lip runs into the NodeMCU");
+assert(cc_peg_d < cc_hole_d, "CC1101 pegs are wider than the mounting holes");
 assert(usb_z - usb_cut_h / 2 > floor_t + 2, "USB slot reaches into the floor");
 assert(longest_wire <= jumper_len,
        str("Longest wire needs about ", longest_wire, " mm but the jumpers are ", jumper_len, " mm"));
@@ -205,11 +216,23 @@ module base() {
             // NodeMCU pillars
             for (p = nm_pillars) translate([p[0], p[1], 0])
                 cylinder(d1 = pillar_d + 2, d2 = pillar_d, h = pcb_z);
-            // CC1101 pillars with locating pegs
+            // CC1101 pillars with locating pegs (straight, chamfered tip, flush with the PCB top)
             for (p = cc_holes) translate([p[0], p[1], 0]) {
                 cylinder(d1 = cc_pillar_d + 2, d2 = cc_pillar_d, h = pcb_z);
-                if (cc_pegs) translate([0, 0, pcb_z - 0.01])
-                    cylinder(d1 = cc_hole_d - 0.3, d2 = cc_hole_d - 0.8, h = cc_t - 0.3);
+                if (cc_pegs) translate([0, 0, pcb_z - 0.01]) {
+                    cylinder(d = cc_peg_d, h = cc_t - 0.6);
+                    translate([0, 0, cc_t - 0.61]) cylinder(d1 = cc_peg_d, d2 = cc_peg_d - 0.6, h = 0.4);
+                }
+            }
+            // lip along the CC1101's left edge, joined to the left pillar (the right wall stops the other edge)
+            if (cc_lip_w > 0) {
+                lip_x = cc_x0 - fit - cc_lip_w;
+                p = cc_holes[0];
+                hull() {
+                    translate([p[0], p[1], 0]) cylinder(d1 = cc_pillar_d + 2, d2 = cc_pillar_d, h = pcb_z);
+                    translate([lip_x, p[1] - 2.5, 0]) cube([cc_lip_w, 5, pcb_z]);
+                }
+                translate([lip_x, p[1] - 2.5, pcb_z - 0.01]) cube([cc_lip_w, 5, cc_t]);
             }
         }
 
@@ -262,9 +285,14 @@ module lid() {
             translate([out_w - wall - fit, out_l / 2, rim - skirt_h / 2]) rotate([0, 0, -90]) snap_ridge(snap_len, snap_depth);
 
             // tongues closing the tops of the antenna and USB slots
-            if (rim - (sma_z + sma_slot_w / 2) > 0.4)
-                translate([cc_xc - sma_slot_w / 2 + fit, out_l - wall, sma_z + sma_slot_w / 2])
-                    cube([sma_slot_w - 2 * fit, wall, rim - sma_z - sma_slot_w / 2 + 0.01]);
+            // antenna: down to just above the jack axis, with a half-round notch that clamps the jack
+            sma_tongue_z = sma_clamp ? sma_z + sma_clamp_gap : sma_z + sma_slot_w / 2;
+            difference() {
+                translate([cc_xc - sma_slot_w / 2 + fit, out_l - wall, sma_tongue_z])
+                    cube([sma_slot_w - 2 * fit, wall, rim - sma_tongue_z + 0.01]);
+                translate([cc_xc, out_l - wall - 1, sma_z]) rotate([-90, 0, 0])
+                    cylinder(d = sma_jack_d + 0.2, h = wall + 2);
+            }
             if (rim - (usb_z + usb_cut_h / 2) > 0.4)
                 translate([nm_xc - usb_cut_w / 2 + fit, 0, usb_z + usb_cut_h / 2])
                     cube([usb_cut_w - 2 * fit, wall, rim - usb_z - usb_cut_h / 2 + 0.01]);
@@ -315,9 +343,11 @@ module cc1101_dummy() {
     // SMA jack + antenna
     translate([cc_xc, cc_y1, sma_z]) rotate([-90, 0, 0]) {
         color("Gold") translate([-3.2, -3.2, 0]) cube([6.4, 6.4, sma_flange_l]);
-        color("Gold") translate([0, 0, sma_flange_l]) cylinder(d = 9.2, h = 6, $fn = 6);
-        color("#111") translate([0, 0, sma_flange_l + 6]) cylinder(d = 7, h = 34);
-        color("#111") translate([0, 0, sma_flange_l + 40]) sphere(d = 7);
+        jack_l = sma_flange_l + wall + 0.5;  // jack body runs through the wall, the nut sits outside
+        color("Gold") cylinder(d = sma_jack_d, h = jack_l);
+        color("Gold") translate([0, 0, jack_l]) cylinder(d = 9.2, h = 6, $fn = 6);
+        color("#111") translate([0, 0, jack_l + 6]) cylinder(d = 7, h = 34);
+        color("#111") translate([0, 0, jack_l + 40]) sphere(d = 7);
     }
 }
 
