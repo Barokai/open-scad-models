@@ -86,10 +86,10 @@ ffc_notch_w = 5.0;   // notch in the top wall's rim
 ffc_notch_h = 0.6;   // notch depth (the cable is 0.1-0.3 mm thick)
 
 // --- LEDs (green + red, back-to-back with one 220 ohm resistor) ---
-led_d       = 3.0;   // 3 mm LEDs
+led_d       = 5.0;   // 5 mm LEDs (3.1 mm holes were 1-2 mm too small on the test print)
 led_fit     = 0.1;   // hole = led_d + led_fit (press fit; the LED's flange stops it inside)
-led_flange_d = 3.8;
-led_body_l  = 5.3;   // flange to dome tip
+led_flange_d = 5.8;
+led_body_l  = 8.6;   // flange to dome tip
 led_flange_t = 1.0;  // the flange sits against the lid's inner face
 led_leg_room = 8;    // room below the lid for the legs, bent and wired
 led_spacing = 8;     // centre distance of the two LEDs
@@ -211,7 +211,10 @@ fpc_holes = [for (sx = [-1, 1]) [fpc_xc + sx * fpc_hole_spacing / 2, fpc_y1 - fp
 fpc_hdr  = [fpc_xc, fpc_y1 - fpc_hdr_from_con];
 dht_pillar_d = dht_hole_d + 2.4;
 fpc_pillar_d = fpc_hole_d + 2.4;
-leds = [for (sx = [-1, 1]) [ch_xc + sx * led_spacing / 2, div_y1 + 6]];
+skirt_x_right = out_w - wall - fit - skirt_t;     // inner face of the right skirt
+// LED pair over the sensor chamber, shifted left if the right flange would hit the right skirt
+led_xc = min(ch_xc, skirt_x_right - 0.5 - led_spacing / 2 - led_flange_d / 2);
+leds = [for (sx = [-1, 1]) [led_xc + sx * led_spacing / 2, div_y1 + 6]];
 
 // wire destinations (pin position at the start of the housing)
 dests = [[ch_xc, dht_y1 + dht_hdr_reach, dht_hdr_z],          // 0: DHT20 header
@@ -236,7 +239,6 @@ ch_vent_yc  = (wall + div_y0) / 2;
 dht_notch_w = 4 * dupont_w + 1;
 dht_notch_z = dht_top - 0.3;
 dht_tongue_z = dht_hdr_z + dupont_w / 2 + 0.5;    // the lid tongue ends just above the housings
-skirt_x_right = out_w - wall - fit - skirt_t;     // inner face of the right skirt
 // lid vents over the chamber stop short of the DHT20 hold-down post
 ch_lid_vent_y0 = wall + 2;
 ch_lid_vent_y1 = dht_hole[1] - hold_d / 2 - 2;
@@ -254,6 +256,10 @@ assert(rim - skirt_h > dht_top + dht_body[2], "Lid skirt hits the DHT20 sensor b
 assert(usb_z - usb_slot_w / 2 > floor_t + 2, "USB cable slot reaches into the floor");
 assert(ch_vent_z + ch_vent_l / 2 < rim - skirt_h - 1, "Sensor chamber vents run into the lid skirt");
 assert(ch_lid_vent_y1 - ch_lid_vent_y0 > ch_vent_w + 2, "No room for lid vents over the sensor chamber");
+assert(led_spacing > led_flange_d + 1, "LED flanges overlap");
+assert(leds[0][1] - led_flange_d / 2 > div_y1 + 1, "LED flanges run into the chamber's top wall");
+for (p = fpc_holes) assert(norm(p - leds[0]) > led_flange_d / 2 + hold_d / 2 + 0.5 && norm(p - leds[1]) > led_flange_d / 2 + hold_d / 2 + 0.5,
+       "LED flanges hit an FPC-4P hold-down post");
 assert(longest_wire <= jumper_len,
        str("Longest wire needs about ", longest_wire, " mm but the jumpers are ", jumper_len, " mm"));
 for (p = nm_pillars)
