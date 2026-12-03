@@ -74,10 +74,11 @@ sma_clamp_gap    = 1.0;   // tongue ends this far above the jack axis (avoids pa
 cc_gap           = 5;     // gap between NodeMCU and CC1101 PCB edges
 
 // --- USB-C cable (plug overmould) ---
-usb_plug_w = 12.5;
-usb_plug_h = 7.0;
+usb_plug_w = 11.0;  // measured on the cable in use (v2 used 12.5 x 7 and left a visible gap)
+usb_plug_h = 6.0;
 usb_plug_r = 2.0;   // overmould corner radius
-usb_clear  = 0.5;   // clearance around the overmould
+usb_clear  = 0.3;   // clearance around the overmould in the slot
+usb_clamp_gap = 0.1; // gap between the lid tongue and the top of the plug (0 = light clamp)
 
 // --- Enclosure ---
 wall          = 2.0;
@@ -93,7 +94,7 @@ pillar_d      = 5;     // board support pillars (flared to pillar_d + 2 at the f
 // --- Lid snap fit ---
 skirt_h     = 4;     // skirt inside the side walls
 skirt_t     = 1.2;
-snap_depth  = 0.5;   // ridge height on the skirt; engages snap_depth - fit into the wall groove
+snap_depth  = 0.7;   // ridge height on the skirt; engages snap_depth - fit into the wall groove (v2: 0.5 was a bit soft)
 snap_len    = 20;
 hold_gap    = 0.2;   // gap between the lid's hold-down posts and the boards
 hold_d      = 3.5;   // hold-down post diameter
@@ -146,7 +147,8 @@ usb_cut_h = usb_plug_h + 2 * usb_clear;
 // rim = top of the base walls = inner face of the lid
 rim = max(nm_top + nm_comp_h + top_gap,
           sma_z + sma_slot_w / 2 + 0.6,
-          usb_z + usb_cut_h / 2 + 0.6);
+          usb_z + usb_cut_h / 2 + 0.6,
+          cc_top + cc_comp_h + skirt_h + 0.2);  // lid skirt passes over the CC1101's right edge
 out_h = rim + lid_t;
 
 // header pin positions (pin 1 = antenna end / top)
@@ -293,9 +295,11 @@ module lid() {
                 translate([cc_xc, out_l - wall - 1, sma_z]) rotate([-90, 0, 0])
                     cylinder(d = sma_jack_d + 0.2, h = wall + 2);
             }
-            if (rim - (usb_z + usb_cut_h / 2) > 0.4)
-                translate([nm_xc - usb_cut_w / 2 + fit, 0, usb_z + usb_cut_h / 2])
-                    cube([usb_cut_w - 2 * fit, wall, rim - usb_z - usb_cut_h / 2 + 0.01]);
+            // USB-C: down onto the top of the plug, so the lid holds the cable in place
+            usb_tongue_z = usb_z + usb_plug_h / 2 + usb_clamp_gap;
+            if (rim - usb_tongue_z > 0.4)
+                translate([nm_xc - usb_cut_w / 2 + fit, 0, usb_tongue_z])
+                    cube([usb_cut_w - 2 * fit, wall, rim - usb_tongue_z + 0.01]);
 
             // hold-down posts: ESP32 module shield, CC1101 mounting-hole rings
             translate([nm_xc, module_yc, nm_top + nm_module_h + hold_gap])
