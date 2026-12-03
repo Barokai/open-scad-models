@@ -79,6 +79,9 @@ fpc_hole_spacing  = 10;    // PLACEHOLDER: centre distance of the holes, across 
 fpc_hdr_from_con  = 18.5;  // PLACEHOLDER: centre of the 2x2 header from the connector-end edge
 fpc_conn_h        = 2.0;   // FFC connector height above the PCB top
 fpc_peg_d         = fpc_hole_d - 0.3;
+fpc_peg_poke      = 1.5;   // the pegs stick out this far above the PCB, so the board stays on them while wiring
+fpc_hdr_flat      = true;  // header pins bent flat: the Dupont plugs lie along the PCB, pointing at the sensor chamber
+fpc_plug_axis_h   = 1.0;   // flat plugs: plug axis above the PCB top
 
 // --- FFC (flat cable to the outdoor shield) ---
 ffc_w       = 3.5;   // cable width (4 lanes at 0.5 mm pitch plus margins)
@@ -113,7 +116,8 @@ top_gap       = 1.0;   // gap between the tallest part and the lid
 fit           = 0.2;   // clearance per side for lid skirt and tongues
 pillar_d      = 5;     // NodeMCU support pillars (flared to pillar_d + 2 at the floor)
 fpc_gap       = 3;     // NodeMCU edge to FPC-4P edge
-fpc_standoff  = 3.5;   // FPC-4P underside above the floor (header pin ends below it)
+fpc_standoff  = 3.5;   // FPC-4P underside above the floor (minimum; raised further to clear the DHT20's plugs)
+fpc_plug_clear = 0.8;  // flat FPC-4P plugs pass this far above the DHT20's plugs (v1: they collided and lifted the board)
 fpc_top_clear = 3;     // FPC-4P connector end to the top wall (room for the cable to bend up)
 dht_clear     = 1.0;   // DHT20 PCB to the chamber walls
 dht_standoff  = 4;     // DHT20 underside above the floor (solder joints below it)
@@ -189,13 +193,17 @@ usb_slot_w = usb_cable_d + 2 * usb_clear;
 dht_z   = floor_t + dht_standoff;                  // DHT20 underside
 dht_top = dht_z + dht_t;
 dht_hdr_z = dht_top + dht_hdr_axis_h;
-fpc_z   = floor_t + fpc_standoff;                  // FPC-4P underside
+// FPC-4P underside: high enough that its flat-lying plugs pass over the DHT20's plugs
+fpc_z   = max(floor_t + fpc_standoff,
+              fpc_hdr_flat ? dht_hdr_z + dupont_w + fpc_plug_clear - fpc_t - fpc_plug_axis_h : 0);
 fpc_top = fpc_z + fpc_t;
+fpc_plug_z = fpc_top + (fpc_hdr_flat ? fpc_plug_axis_h : header_spacer_h);  // flat: plug axis; upright: plug start
 
 // rim = top of the base walls = inner face of the lid
 rim = max(nm_top + nm_comp_h + top_gap,
           usb_z + usb_cut_h / 2 + 0.6,
-          fpc_top + header_spacer_h + dupont_housing_l + wire_bend,
+          fpc_hdr_flat ? fpc_top + max(fpc_conn_h, fpc_peg_poke) + top_gap + 2
+                       : fpc_top + header_spacer_h + dupont_housing_l + wire_bend,
           dht_hdr_z + dupont_w / 2 + led_leg_room);   // LEDs above the DHT20's plugs
 out_h = rim + lid_t;
 
@@ -211,6 +219,7 @@ fpc_holes = [for (sx = [-1, 1]) [fpc_xc + sx * fpc_hole_spacing / 2, fpc_y1 - fp
 fpc_hdr  = [fpc_xc, fpc_y1 - fpc_hdr_from_con];
 dht_pillar_d = dht_hole_d + 2.4;
 fpc_pillar_d = fpc_hole_d + 2.4;
+fpc_hold_d   = fpc_peg_d + 0.6 + 2 * 1.0;          // FPC-4P hold-down rings: 1 mm wall around the peg recess
 skirt_x_right = out_w - wall - fit - skirt_t;     // inner face of the right skirt
 // LED pair over the sensor chamber, shifted left if the right flange would hit the right skirt
 led_xc = min(ch_xc, skirt_x_right - 0.5 - led_spacing / 2 - led_flange_d / 2);
@@ -218,7 +227,7 @@ leds = [for (sx = [-1, 1]) [led_xc + sx * led_spacing / 2, div_y1 + 6]];
 
 // wire destinations (pin position at the start of the housing)
 dests = [[ch_xc, dht_y1 + dht_hdr_reach, dht_hdr_z],          // 0: DHT20 header
-         [fpc_hdr[0], fpc_hdr[1], fpc_top + header_spacer_h], // 1: FPC-4P header
+         [fpc_hdr[0], fpc_hdr[1], fpc_plug_z],                // 1: FPC-4P header
          [leds[0][0], leds[0][1], rim - led_leg_room]];       // 2: LED legs
 // wires (see the esphome-configs README): [NodeMCU side (-1 left / 1 right), header position, destination]
 wires = [[-1, 1, 0], [1, 1, 0], [1, 3, 0], [1, 6, 0],     // DHT20 indoor
@@ -251,6 +260,8 @@ assert(ch_x0 - div_t > nm_xc + usb_plug_w / 2 + usb_clear, "Sensor chamber wall 
 assert(nm_right_x + dupont_w / 2 < fpc_holes[0][0] - fpc_pillar_d / 2 - 1 - 0.5,
        "FPC-4P pillars collide with the NodeMCU's right Dupont housings");
 assert(fpc_y0 > dht_plug_y1 + wire_bend - 0.01, "FPC-4P overlaps the DHT20's Dupont plugs");
+assert(!fpc_hdr_flat || fpc_plug_z - dupont_w / 2 >= dht_hdr_z + dupont_w / 2 + fpc_plug_clear - 0.01,
+       "FPC-4P's flat plugs run into the DHT20's plugs");
 assert(dht_hole[1] - dht_pillar_d / 2 > dht_y0 + 2, "DHT20 pillar runs into its far-end pad");
 assert(rim - skirt_h > dht_top + dht_body[2], "Lid skirt hits the DHT20 sensor body");
 assert(usb_z - usb_slot_w / 2 > floor_t + 2, "USB cable slot reaches into the floor");
@@ -258,7 +269,7 @@ assert(ch_vent_z + ch_vent_l / 2 < rim - skirt_h - 1, "Sensor chamber vents run 
 assert(ch_lid_vent_y1 - ch_lid_vent_y0 > ch_vent_w + 2, "No room for lid vents over the sensor chamber");
 assert(led_spacing > led_flange_d + 1, "LED flanges overlap");
 assert(leds[0][1] - led_flange_d / 2 > div_y1 + 1, "LED flanges run into the chamber's top wall");
-for (p = fpc_holes) assert(norm(p - leds[0]) > led_flange_d / 2 + hold_d / 2 + 0.5 && norm(p - leds[1]) > led_flange_d / 2 + hold_d / 2 + 0.5,
+for (p = fpc_holes) assert(norm(p - leds[0]) > led_flange_d / 2 + fpc_hold_d / 2 + 0.5 && norm(p - leds[1]) > led_flange_d / 2 + fpc_hold_d / 2 + 0.5,
        "LED flanges hit an FPC-4P hold-down post");
 assert(longest_wire <= jumper_len,
        str("Longest wire needs about ", longest_wire, " mm but the jumpers are ", jumper_len, " mm"));
@@ -279,9 +290,9 @@ module wall_vents(x, ys, n, l, w, pitch, z) {   // slots along Z in a side wall 
             rotate([0, 0, 90]) vent_slots(n, l, w, pitch, wall + 0.2);
 }
 
-module peg(d, t) {   // straight locating peg, chamfered tip, ends 0.6 below the PCB top
-    cylinder(d = d, h = t - 0.6);
-    translate([0, 0, t - 0.61]) cylinder(d1 = d, d2 = d - 0.6, h = 0.4);
+module peg(d, t, top = -0.6) {   // straight locating peg, chamfered tip, ends `top` above the PCB top
+    cylinder(d = d, h = t + top);
+    translate([0, 0, t + top - 0.01]) cylinder(d1 = d, d2 = d - 0.6, h = 0.4);
 }
 
 module base() {
@@ -301,7 +312,7 @@ module base() {
             // FPC-4P pillars with pegs
             for (p = fpc_holes) translate([p[0], p[1], 0]) {
                 cylinder(d1 = fpc_pillar_d + 2, d2 = fpc_pillar_d, h = fpc_z);
-                translate([0, 0, fpc_z - 0.01]) peg(fpc_peg_d, fpc_t);
+                translate([0, 0, fpc_z - 0.01]) peg(fpc_peg_d, fpc_t, fpc_peg_poke - 0.4);
             }
             // DHT20 pillar with peg, and a pad under its far end
             translate([dht_hole[0], dht_hole[1], 0]) {
@@ -354,6 +365,38 @@ module base() {
 
 // ---------------- Lid (assembled position: plate at z = rim .. rim + lid_t) ----------------
 
+// End skirts along the top and bottom walls, following the inner corners: without them the lid
+// slid about 3 mm up and down (the side skirts stop corner_r short of the end walls).
+// Gaps where something reaches up to the rim: the USB-C plug at the bottom, the pry notch and
+// the flat cable at the top.
+end_band = wall + fit + corner_r + 0.5;            // reaches past the side skirts' ends
+end_skirt_bottom_x = [[0, nm_xc - usb_plug_w / 2 - usb_clear - 0.5],
+                      [ch_x0 + fit, out_w]];
+end_skirt_top_x    = [[0, nm_xc - pry_notch_w / 2 - 0.5],
+                      [nm_xc + pry_notch_w / 2 + 0.5, fpc_xc - ffc_notch_w / 2 - 1],
+                      [fpc_xc + ffc_notch_w / 2 + 1, out_w]];
+
+module inner_outline(inset) {
+    r_in = corner_r - wall;
+    translate([wall, wall]) offset(delta = -inset) offset(r = r_in) offset(delta = -r_in)
+        square([out_w - 2 * wall, out_l - 2 * wall]);
+}
+
+module end_skirts() {
+    intersection() {
+        translate([0, 0, rim - skirt_h]) linear_extrude(height = skirt_h + 0.01) difference() {
+            inner_outline(fit);
+            inner_outline(fit + skirt_t);
+        }
+        union() {
+            for (r = end_skirt_bottom_x) translate([r[0], -1, rim - skirt_h - 1])
+                cube([r[1] - r[0], end_band + 1, skirt_h + 2]);
+            for (r = end_skirt_top_x) translate([r[0], out_l - end_band, rim - skirt_h - 1])
+                cube([r[1] - r[0], end_band + 1, skirt_h + 2]);
+        }
+    }
+}
+
 module lid() {
     difference() {
         union() {
@@ -362,6 +405,7 @@ module lid() {
             for (x = [wall + fit, skirt_x_right])
                 translate([x, wall + fit + corner_r, rim - skirt_h])
                     cube([skirt_t, out_l - 2 * (wall + fit + corner_r), skirt_h + 0.01]);
+            end_skirts();
             translate([wall + fit, out_l / 2, rim - skirt_h / 2]) rotate([0, 0, 90]) snap_ridge(snap_len, snap_depth);
             translate([out_w - wall - fit, out_l / 2, rim - skirt_h / 2]) rotate([0, 0, -90]) snap_ridge(snap_len, snap_depth);
 
@@ -378,7 +422,7 @@ module lid() {
             translate([dht_hole[0], dht_hole[1], dht_top + hold_gap])
                 cylinder(d = hold_d, h = rim - dht_top - hold_gap + 0.01);
             for (p = fpc_holes) translate([p[0], p[1], fpc_top + hold_gap])
-                cylinder(d = hold_d, h = rim - fpc_top - hold_gap + 0.01);
+                cylinder(d = fpc_hold_d, h = rim - fpc_top - hold_gap + 0.01);
         }
 
         // vents: over the ESP32 module, and over the sensor chamber
@@ -386,6 +430,10 @@ module lid() {
             vent_slots(lid_vent_n, lid_vent_l, lid_vent_w, lid_vent_pitch, lid_t + 0.2);
         translate([ch_xc, (ch_lid_vent_y0 + ch_lid_vent_y1) / 2, rim - 0.1])
             vent_slots(ch_vent_n_lid, ch_lid_vent_y1 - ch_lid_vent_y0, ch_vent_w, ch_vent_pitch, lid_t + 0.2);
+
+        // recesses in the FPC-4P hold-down posts for the peg tips
+        for (p = fpc_holes) translate([p[0], p[1], fpc_top + hold_gap - 0.1])
+            cylinder(d = fpc_peg_d + 0.6, h = fpc_peg_poke + 0.5);
 
         // LED holes (press fit from inside)
         for (p = leds) translate([p[0], p[1], rim - 0.1]) cylinder(d = led_d + led_fit, h = lid_t + 0.2);
@@ -432,10 +480,15 @@ module fpc_dummy() {
         for (p = fpc_holes) translate([p[0], p[1], fpc_z - 1]) cylinder(d = fpc_hole_d, h = 4);
     }
     color("Beige") translate([fpc_xc - 4, fpc_y1 - 4, fpc_top]) cube([8, 4, fpc_conn_h]);
-    for (dx = [-1.27, 1.27], dy = [-1.27, 1.27]) {
-        color("#111") translate([fpc_hdr[0] + dx - 1.27, fpc_hdr[1] + dy - 1.27, fpc_top]) cube([2.54, 2.54, header_spacer_h]);
-        color("#444") translate([fpc_hdr[0] + dx - 1.27, fpc_hdr[1] + dy - 1.27, fpc_top + header_spacer_h]) cube([2.54, 2.54, dupont_housing_l]);
-    }
+    if (fpc_hdr_flat)   // pins bent flat, plugs lying along the PCB towards the sensor chamber
+        for (dx = [-1.27, 1.27])
+            color("#444") translate([fpc_hdr[0] + dx - 1.27, fpc_hdr[1] - dupont_housing_l, fpc_plug_z - 1.27])
+                cube([2.54, dupont_housing_l, 2.54]);
+    else
+        for (dx = [-1.27, 1.27], dy = [-1.27, 1.27]) {
+            color("#111") translate([fpc_hdr[0] + dx - 1.27, fpc_hdr[1] + dy - 1.27, fpc_top]) cube([2.54, 2.54, header_spacer_h]);
+            color("#444") translate([fpc_hdr[0] + dx - 1.27, fpc_hdr[1] + dy - 1.27, fpc_plug_z]) cube([2.54, 2.54, dupont_housing_l]);
+        }
 }
 
 module ffc_dummy() {
