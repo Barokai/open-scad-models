@@ -72,6 +72,41 @@ Wall box for the ESPHome "somfy-blinds" controller: a NodeMCU-32S (USB-C) wired 
 
 Shared modules used here (rounded box, countersunk hole, vent slots, snap ridge) are in [`lib/enclosure-parts.scad`](lib/enclosure-parts.scad), for use in other enclosures.
 
+### `cellar-climate-indoor-box.scad`
+
+<img src="images/cellar-climate-indoor-box.png" alt="Cellar climate monitor indoor box with NodeMCU-32S, DHT20 sensor chamber and LEDs" width="400">
+
+Indoor box for the ESPHome "cellar-climate-monitor": a NodeMCU-32S (USB-C) with 10 female-female Dupont jumpers to the indoor AZ DHT20-I2C module, FPC-4P adapter 1 (inside end of the flat cable through the window seal) and a green and a red 3 mm LED. Base and snap-on lid, same construction as the somfy box.
+
+- 49 × 81 mm on the wall, 35 mm deep (default settings)
+- NodeMCU on the left with USB-C at the bottom, standing on pillars with the Dupont plugs hanging below it. The USB-C plug stays inside the box, and only the cable leaves through a slot in the bottom wall.
+- Sensor chamber bottom right, below the ESP32 and walled off from it, vented through the right wall, the bottom wall and the lid. The DHT20 sits on a peg in its mounting hole, with its in-line plugs passing through a notch in the chamber's top wall. A tongue on the lid closes the notch.
+- FPC-4P adapter top right on two pegs, connector at the top. The flat cable bends up along the top wall and leaves through a 5 × 0.6 mm notch in the rim, under the lid.
+- LEDs press-fit in 3.1 mm lid holes, just above the sensor chamber
+- BOOT/EN paperclip holes and vent slots over the ESP32 module, as in the somfy box
+- Mounting: one 4 mm countersunk screw in the floor (`screw_hole`), or double-sided foam tape on the flat back
+- Key parameters: `dht_l`, `dht_w`, `dht_hole_d`, `dht_hole_from_hdr`, `dht_body`, `fpc_l`, `fpc_w`, `fpc_hole_d`, `fpc_hole_from_con`, `fpc_hole_spacing`, `fpc_hdr_from_con`, `led_d`, `led_fit`, `usb_plug_l`, `usb_cable_d`, `ffc_notch_w`, `jumper_len`, `fit`
+- Values marked `PLACEHOLDER` in the file (DHT20 hole, header and sensor body; FPC-4P holes and header) were estimated from photos. Check them against the boards before printing.
+- Set `view = "assembly"` to preview the boards, plugs, flat cable and LEDs, with the lid lifted by `explode`
+
+**Printing:** `view = "print"` lays out the base (floor down) and the lid (outer face down). `view = "base"` or `"lid"` exports one part. No supports needed. PLA, 0.2 mm layers, 3 perimeters.
+
+### `cellar-climate-outdoor-shield.scad`
+
+<img src="images/cellar-climate-outdoor-shield.png" alt="Cellar climate monitor outdoor radiation shield with louvre rings" width="400">
+
+Radiation shield (Stevenson-screen style) for the outdoor AZ DHT20-I2C module and FPC-4P adapter 2 of the "cellar-climate-monitor". It stands on a sill or is taped down, and the flat cable comes in from below after a downward drip loop.
+
+- 96 mm diameter, 93 mm tall including the stand (default settings)
+- Parts: stand (foot ring with three columns), base (vented plate with a mast), 5 identical louvre rings, roof
+- FPC-4P adapter on the front of the mast with the connector at the bottom, right above the cable slot, so the cable runs straight up into it. The DHT20 sits on the back of the mast, higher up, with the sensor facing out and the plugs hanging down. Fix the boards with M2.5 (or M2) self-tapping screws, 6–8 mm long.
+- Held together by 3 × M3 threaded rod (about 96 mm, a nut at each end) or 3 × M3 × 90 screws (head on the roof, nut pushed up into the pocket under the stand)
+- Mounting: stand it on the sill, or put outdoor double-sided tape under the foot ring
+- Key parameters: `ring_n`, `ring_h`, `louvre_r`, `louvre_in`, `roof_over`, `stand_h`, `rod_r`, `screw_len`, `board_screw_d`, plus the same board dimensions as the indoor box
+- Set `view = "assembly"` to preview the stack with the boards, spread out by `explode`
+
+**Printing:** white PETG or ASA (PLA softens in the sun). `view = "print"` lays out stand, base, one ring and the roof; `view = "stand"`, `"base"`, `"ring"` or `"roof"` exports one part. Print 5 rings. Stand, base and rings print upright, the roof upside down on its flat top. No supports needed: the louvres and the roof skirt slope at 40–43°, and the standoffs and screw holes on the mast are teardrop-shaped.
+
 ## Usage
 
 1. Install [OpenSCAD](https://openscad.org/downloads.html), or use the [OpenSCAD2 online editor](https://ochafik.com/openscad2) to run these files directly in the browser without installing anything.
