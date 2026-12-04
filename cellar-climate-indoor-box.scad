@@ -54,8 +54,8 @@ nm_module_h     = 3.1;    // module height above the PCB top
 nm_module_ant   = 6.5;    // PCB-antenna part of the module (top end, no metal shield)
 nm_usb_overhang = 1.0;    // USB-C receptacle sticks out this far beyond the bottom PCB edge
 nm_usb_axis_h   = 1.6;    // USB-C axis above the PCB top (top-mounted receptacle, 3.2 mm tall)
-nm_btn_dx       = 9.0;    // BOOT (left) and EN (right): centre distance from the board centre line
-nm_btn_y        = 3.5;    // button centres above the bottom (USB) PCB edge
+nm_btn_dx       = 8.0;    // BOOT (left) and EN (right): centre distance from the board centre line (v2 print: 9.0 was 1 mm too far out)
+nm_btn_y        = 2.5;    // button centres above the bottom (USB) PCB edge (v2 print: 3.5 was 1 mm too far from the USB end)
 
 // --- AZ "DHT20-I2C" module (sensor body at one end, 4-pin in-line header at the other) ---
 dht_l             = 28;    // PCB length (measured)
@@ -75,10 +75,10 @@ fpc_w             = 15;    // PCB width (measured)
 fpc_t             = 1.6;
 fpc_hole_d        = 2.6;   // PLACEHOLDER: the two mounting holes
 fpc_hole_from_con = 9.5;   // PLACEHOLDER: hole centres from the connector-end edge
-fpc_hole_spacing  = 10;    // PLACEHOLDER: centre distance of the holes, across the width
+fpc_hole_spacing  = 10.8;  // centre distance of the holes, across the width (v2 print: 10 put the inner hole about 0.8 mm off)
 fpc_hdr_from_con  = 18.5;  // PLACEHOLDER: centre of the 2x2 header from the connector-end edge
 fpc_conn_h        = 2.0;   // FFC connector height above the PCB top
-fpc_peg_d         = fpc_hole_d - 0.3;
+fpc_peg_d         = fpc_hole_d - 0.5;   // v2 print: hole_d - 0.3 was a bit tight
 fpc_peg_poke      = 1.5;   // the pegs stick out this far above the PCB, so the board stays on them while wiring
 fpc_hdr_flat      = true;  // header pins bent flat: the Dupont plugs lie along the PCB, pointing at the sensor chamber
 fpc_plug_axis_h   = 1.0;   // flat plugs: plug axis above the PCB top
@@ -115,9 +115,10 @@ nm_side_clear = 1.0;   // left gap: keeps the lid skirt clear of the NodeMCU's h
 top_gap       = 1.0;   // gap between the tallest part and the lid
 fit           = 0.2;   // clearance per side for lid skirt and tongues
 pillar_d      = 5;     // NodeMCU support pillars (flared to pillar_d + 2 at the floor)
-fpc_gap       = 3;     // NodeMCU edge to FPC-4P edge
+fpc_gap       = 2.6;   // NodeMCU edge to FPC-4P edge (keeps the outer peg where v2 had it)
+fpc_right_clear = 0.9; // FPC-4P edge to the right wall (keeps the v2 width, so the tested lid fit stays)
 fpc_standoff  = 3.5;   // FPC-4P underside above the floor (minimum; raised further to clear the DHT20's plugs)
-fpc_plug_clear = 0.8;  // flat FPC-4P plugs pass this far above the DHT20's plugs (v1: they collided and lifted the board)
+fpc_plug_clear = 2.8;  // flat FPC-4P plugs pass this far above the DHT20's plugs (v1 collided; v2 at 0.8 was still 2 mm too low)
 fpc_top_clear = 3;     // FPC-4P connector end to the top wall (room for the cable to bend up)
 dht_clear     = 1.0;   // DHT20 PCB to the chamber walls
 dht_standoff  = 4;     // DHT20 underside above the floor (solder joints below it)
@@ -166,7 +167,7 @@ nm_x0  = wall + nm_side_clear;                     // NodeMCU PCB left edge
 nm_xc  = nm_x0 + nm_w / 2;
 fpc_x0 = nm_x0 + nm_w + fpc_gap;                   // FPC-4P PCB left edge
 fpc_xc = fpc_x0 + fpc_w / 2;
-out_w  = max(fpc_x0 + fpc_w + pcb_clear, nm_xc + usb_plug_w / 2 + usb_clear + 1 + div_t + dht_w + 2 * dht_clear) + wall;
+out_w  = max(fpc_x0 + fpc_w + fpc_right_clear, nm_xc + usb_plug_w / 2 + usb_clear + 1 + div_t + dht_w + 2 * dht_clear) + wall;
 ch_x1  = out_w - wall;                             // sensor chamber, inner right
 ch_x0  = ch_x1 - dht_w - 2 * dht_clear;            // sensor chamber, inner left
 ch_xc  = (ch_x0 + ch_x1) / 2;
@@ -237,7 +238,7 @@ wires = [[-1, 1, 0], [1, 1, 0], [1, 3, 0], [1, 6, 0],     // DHT20 indoor
 function wire_len(w) = 2 * dupont_housing_l + 2 * wire_bend + norm(nm_pin(w[0], w[1]) - dests[w[2]]);
 longest_wire = max([for (w = wires) wire_len(w)]);
 
-nm_pillar_dx = 6;
+nm_pillar_dx = 4;   // pillars 2 mm in from v2 (6), more room to route and bend the wires along the walls and pin rows
 nm_pillars = [for (sx = [-1, 1], y = [nm_y0 + 9, nm_y0 + nm_l - 4]) [nm_xc + sx * nm_pillar_dx, y]];
 module_yc = nm_y0 + nm_l - nm_module_ant - (nm_module_l - nm_module_ant) / 2; // shield centre
 screw_pos = [nm_xc, nm_y0 + nm_l / 2 + 2];
