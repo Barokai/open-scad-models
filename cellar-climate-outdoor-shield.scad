@@ -1,23 +1,28 @@
 // Cellar climate monitor, outdoor radiation shield (Stevenson-screen style)
-// Holds the outdoor DHT20-I2C module and FPC-4P adapter 2 of the ESPHome device "cellar-climate-monitor".
-// Print in WHITE PETG or ASA (PLA softens in the sun).
+// Holds the outdoor DHT20-I2C module of the ESPHome device "cellar-climate-monitor", and optionally
+// FPC-4P adapter 2 (fpc_inside). Print in WHITE PETG or ASA (PLA softens in the sun).
 //
-// Parts, bottom to top (all held together by three M3 rods or long M3 screws):
-//   - stand: flat ring with three columns. It lifts the shield so the flat cable can come in from
+// Parts, bottom to top (held together by three printed pins, or by M3 rods / long M3 screws):
+//   - stand: flat ring with three columns. It lifts the shield so the cable can come in from
 //     below after a downward drip loop. Stand it on the sill, or tape the ring down.
-//   - base:  plate with vent holes, the cable slot and a mast. FPC-4P adapter 2 sits on the front of
-//     the mast with its FFC connector at the bottom, right above the cable slot, so the cable runs
-//     straight up into it. The DHT20-I2C sits on the back of the mast, higher up, header end down,
-//     sensor facing outwards. The Dupont jumpers between the two boards fold in the free space.
+//   - base:  plate with vent holes and a mast. The DHT20-I2C sits on the back of the mast, header end
+//     down, sensor facing outwards.
+//     fpc_inside = false (default): FPC-4P adapter 2 stays outside, somewhere dry. Its four Dupont
+//     wires come up through a hole in the plate to the DHT20.
+//     fpc_inside = true: FPC-4P adapter 2 sits on the front of the mast with its FFC connector at the
+//     bottom, right above a slot for the flat cable.
+//   - pins:  rod_type = "pin": three printed pins with a head on the roof, and a printed hex nut
+//     pressed onto each pin's end in the stand's nut pocket.
 //   - ring_n louvre rings: sloped shells (open between the rings for air, closed to rain falling
 //     at the usual angles). Identical parts, print ring_n of them.
 //   - roof:  solid top with a wider sloped skirt.
 //
-// Coordinates (assembled): Z = up, the shield's axis at x = y = 0. The FPC-4P faces +X,
+// Coordinates (assembled): Z = up, the shield's axis at x = y = 0. The FPC-4P (if inside) faces +X,
 // the DHT20 faces -X. The base plate's underside lies at z = 0 (the stand is below it).
 //
 // Print orientation (the "print" view lays the parts out like this), no supports needed:
-//   stand, base and rings upright as assembled; the roof upside down on its flat top.
+//   stand, base and rings upright as assembled; the roof upside down on its flat top;
+//   the pins lying flat (they have a flat underside), the hex nuts upright.
 //   The board standoffs and screw holes on the mast are teardrop-shaped, so they print on a vertical face.
 //
 // Values marked PLACEHOLDER were estimated from photos. Check them against the real boards.
@@ -25,9 +30,9 @@
 $fn = 64;
 
 // --- View ---
-view    = "print";  // "print" = stand, base, one ring and the roof side by side,
-                    // "stand" / "base" / "ring" / "roof" = one part (print orientation),
-                    // "assembly" = preview with boards
+view    = "print";  // "print" = stand, base, one ring, the roof and the pins side by side,
+                    // "stand" / "base" / "ring" / "roof" / "pins" = one part (print orientation),
+                    // "assembly" = preview with boards, "section" = assembly cut open along the X axis
 explode = 0;        // extra gap between the parts in the assembly view
 
 // --- Jumper wires (female-female Dupont) ---
@@ -47,6 +52,8 @@ dht_body          = [12, 15, 4];  // PLACEHOLDER: sensor body [across, along, he
 dht_body_gap      = 0.5;
 
 // --- "FPC-4P 0.5MM" adapter board (same values as the indoor box) ---
+fpc_inside        = false; // false: the FPC-4P stays outside, its Dupont wires come in through wire_hole_d
+wire_hole_d       = 6;     // hole in the base plate for the four Dupont wires (a housing passes it)
 fpc_l             = 24;    // measured
 fpc_w             = 15;    // measured
 fpc_t             = 1.6;
@@ -79,7 +86,8 @@ roof_t      = 2.4;
 plate_t     = 3;
 
 // --- Rods ---
-rod_d      = 3;      // M3 threaded rod or M3 screws
+rod_type   = "pin";  // "pin" = printed pins (below), "m3" = M3 threaded rod or M3 screws
+rod_d      = 3;      // sets the rod holes in all parts: rod_d + rod_clear
 rod_clear  = 0.4;
 rod_r      = 26;     // rod circle radius
 rod_angles = [90, 210, 330];
@@ -89,6 +97,14 @@ nut_h      = 2.4;
 nut_pocket = 6.4;    // nut pockets in the stand, open at the bottom (deep enough to push the nut up
                      // onto a screw that ends above the stand's bottom face)
 screw_len  = 90;     // if you use screws instead of threaded rod: M3 x screw_len, head on the roof
+
+// --- Printed pins (rod_type = "pin") ---
+pin_d       = 3.2;   // pin diameter, in the 3.4 mm rod holes
+pin_flat    = 0.3;   // flat along the pin's underside, so it lies on the bed
+pin_head_d  = 7;     // head, rests on the roof
+pin_head_h  = 2;
+pin_nut_af  = 5.6;   // printed hex nut across flats (the stand's pockets are 5.8)
+pin_press   = 0.15;  // the nut's hole is this much smaller than the pin: press fit
 
 // --- Stand ---
 stand_h      = 15;   // lift above the sill (room for the cable's drip loop to turn up into the shield)
@@ -110,7 +126,7 @@ rods = [for (a = rod_angles) [rod_r * cos(a), rod_r * sin(a)]];
 
 // mast: front face (FPC side) at x = mast_x1, back face (DHT side) at x = mast_x1 - mast_t.
 // Placed so the boards with their plugs and wire bends are centred on the axis.
-front_reach = fpc_standoff + fpc_t + header_spacer_h + dupont_housing_l + wire_bend;
+front_reach = fpc_inside ? fpc_standoff + fpc_t + header_spacer_h + dupont_housing_l + wire_bend : 0;
 back_reach  = mast_t + dht_standoff + dht_t + dht_body[2];
 mast_x1 = (back_reach - front_reach) / 2;
 mast_x0 = mast_x1 - mast_t;
@@ -132,6 +148,10 @@ ffc_slot = [fpc_x + fpc_t + fpc_conn_h / 2, 0];  // cable slot centre, right bel
 inner_h = plate_t + ring_n * ring_h;        // roof underside
 stack_h = stand_h + plate_t + ring_n * ring_h + roof_h;   // stand bottom to roof top
 rod_len = stack_h + nut_h + 1;     // threaded rod: nut on the roof, the other one in the stand pocket
+pin_len = stack_h - 1;             // printed pin: head on the roof, end 1 mm above the stand's bottom face
+pin_nut_h = nut_pocket - 0.4;      // printed nut, pushed up into the pocket
+dht_plug_x = dht_x - dht_t - dupont_w / 2;          // DHT20 Dupont plugs hang down here
+wire_hole = [mast_x0 - 6 - wire_hole_d / 2 - 1, 0]; // just past the mast foot, below the DHT20 side
 
 // ---------------- Checks ----------------
 assert(slope <= 45.01, "Louvre slope above 45 deg: the rings need supports");
@@ -148,10 +168,17 @@ echo(str("Shield: ", 2 * (louvre_r + roof_over), " mm diameter, ",
          stand_h + inner_h + roof_h, " mm tall incl. stand"));
 echo(str("Free radius inside the rings: ", core_r, " mm; boards and plugs need ",
          norm([max(abs(elec_x[0]), abs(elec_x[1])), elec_y]), " mm"));
-assert(stack_h - screw_len >= 0 && stack_h - screw_len <= nut_pocket - nut_h,
+assert(rod_type != "m3" || (stack_h - screw_len >= 0 && stack_h - screw_len <= nut_pocket - nut_h),
        str("M3 x ", screw_len, " screws don't reach a nut in the stand pocket (stack is ", stack_h, " mm)"));
-echo(str("Rods: 3 x M3 threaded rod, ", rod_len, " mm, with a nut at each end; or 3 x M3 x ", screw_len,
-         " screws, head on the roof, nut in the stand pocket"));
+assert(pin_d < rod_d + rod_clear - 0.1, "Pins too thick for the rod holes");
+assert(pin_nut_h - 1 > 3, "Too little of the pin in the printed nut");
+assert(norm(wire_hole) + wire_hole_d / 2 < rod_r - stand_ring_w / 2 - 1 || fpc_inside,
+       "Wire hole sits above the stand's foot ring");
+if (rod_type == "m3")
+    echo(str("Rods: 3 x M3 threaded rod, ", rod_len, " mm, with a nut at each end; or 3 x M3 x ", screw_len,
+             " screws, head on the roof, nut in the stand pocket"));
+else
+    echo(str("Rods: 3 printed pins, ", pin_len, " mm plus a ", pin_head_h, " mm head, and 3 printed hex nuts"));
 echo(str("Print ", ring_n, " rings"));
 
 // ---------------- Helpers ----------------
@@ -226,7 +253,8 @@ module base() {   // z = 0..mast_h
     vents = [for (x = [-louvre_r : plate_vent_pitch : louvre_r], y = [-louvre_r : plate_vent_pitch : louvre_r])
                  if (norm([x, y]) < top_r - plate_vent_d / 2 - 2
                      && !(x > mast_x0 - 9 && x < mast_x1 + fpc_standoff + 6 && abs(y) < mast_w / 2 + 6)
-                     && min([for (p = rods) norm([x, y] - p)]) > boss_d / 2 + plate_vent_d / 2 + 1)
+                     && min([for (p = rods) norm([x, y] - p)]) > boss_d / 2 + plate_vent_d / 2 + 1
+                     && (fpc_inside || norm([x, y] - wire_hole) > wire_hole_d / 2 + plate_vent_d / 2 + 1))
                      [x, y]];
     difference() {
         union() {
@@ -238,21 +266,52 @@ module base() {   // z = 0..mast_h
                 translate([mast_x0 - 6, -mast_w / 2 - 4, plate_t - 0.01]) cube([mast_t + 6 + 2.5, mast_w + 8, 0.01]);
             }
             // FPC-4P standoffs (front), DHT20 standoffs (back: one at the hole, one rest at the far end)
-            for (sy = [-1, 1]) translate([mast_x1 - 0.01, sy * fpc_hole_spacing / 2, fpc_holes_z])
+            if (fpc_inside) for (sy = [-1, 1]) translate([mast_x1 - 0.01, sy * fpc_hole_spacing / 2, fpc_holes_z])
                 teardrop_x(standoff_d, fpc_standoff + 0.01, false);
             translate([dht_x, 0, dht_hole_z]) teardrop_x(standoff_d, dht_standoff + 0.01, false);
             translate([dht_x, 0, dht_z1 - 2.5]) teardrop_x(4, dht_standoff + 0.01, false);
         }
         rod_holes(plate_t);
         // flat cable slot below the FPC-4P connector, rounded so the cable isn't cut
-        translate([ffc_slot[0], 0, -0.1]) hull() for (sy = [-1, 1])
+        if (fpc_inside) translate([ffc_slot[0], 0, -0.1]) hull() for (sy = [-1, 1])
             translate([0, sy * (ffc_w / 2 + 0.5), 0]) cylinder(d = 2.5, h = plate_t + 0.2, $fn = 24);
+        // hole for the Dupont wires from the FPC-4P outside, with rounded edges
+        if (!fpc_inside) translate([wire_hole[0], wire_hole[1], 0]) {
+            translate([0, 0, -0.1]) cylinder(d = wire_hole_d, h = plate_t + 0.2);
+            translate([0, 0, -0.01]) cylinder(d1 = wire_hole_d + 1.6, d2 = wire_hole_d, h = 0.8);
+            translate([0, 0, plate_t - 0.79]) cylinder(d1 = wire_hole_d, d2 = wire_hole_d + 1.6, h = 0.8);
+        }
         for (v = vents) translate([v[0], v[1], -0.1]) cylinder(d = plate_vent_d, h = plate_t + 0.2);
         // screw holes through the standoffs and the mast
-        for (sy = [-1, 1]) translate([mast_x0 - 0.1, sy * fpc_hole_spacing / 2, fpc_holes_z])
+        if (fpc_inside) for (sy = [-1, 1]) translate([mast_x0 - 0.1, sy * fpc_hole_spacing / 2, fpc_holes_z])
             teardrop_x(board_screw_d, mast_t + fpc_standoff + 0.2, true);
         translate([dht_x - 0.1, 0, dht_hole_z]) teardrop_x(board_screw_d, mast_t + dht_standoff + 0.2, true);
     }
+}
+
+// printed pin, assembled orientation: z = 0 (bottom end) .. pin_len, head on top
+module pin() {
+    cylinder(d1 = pin_d - 0.8, d2 = pin_d, h = 0.4);
+    translate([0, 0, 0.39]) cylinder(d = pin_d, h = pin_len - 0.39);
+    translate([0, 0, pin_len - 0.01]) cylinder(d = pin_head_d, h = pin_head_h);
+}
+// lying along +X with a flat underside on the bed
+module pin_print() {
+    difference() {
+        translate([0, 0, pin_d / 2 - pin_flat]) rotate([0, 90, 0]) pin();
+        translate([-1, -pin_head_d, -pin_head_d]) cube([pin_len + pin_head_h + 2, 2 * pin_head_d, pin_head_d]);
+    }
+}
+module pin_nut() {   // z = 0..pin_nut_h
+    difference() {
+        cylinder(d = pin_nut_af / cos(30), h = pin_nut_h, $fn = 6);
+        translate([0, 0, -0.1]) cylinder(d = pin_d - pin_press, h = pin_nut_h + 0.2, $fn = 24);
+        translate([0, 0, -0.01]) cylinder(d1 = pin_d + 0.4, d2 = pin_d - pin_press, h = 0.5, $fn = 24);
+    }
+}
+module pins_print() {
+    for (i = [0 : 2]) translate([0, i * (pin_head_d + 3), 0]) pin_print();
+    for (i = [0 : 2]) translate([pin_len + pin_head_h + 8, i * (pin_head_d + 3), 0]) pin_nut();
 }
 
 // ---------------- Preview dummies (not printed) ----------------
@@ -278,12 +337,26 @@ module dht_dummy() {
         translate([dht_x - dht_t - 2.54, (i - 1.5) * 2.54 - 1.27, dht_z0 - dht_hdr_reach - dupont_housing_l]) cube([2.54, 2.54, dupont_housing_l]);
 }
 
+// Dupont wires from the FPC-4P outside, up through the plate to the DHT20's plugs
+module wires_dummy() {
+    plug_end = dht_z0 - dht_hdr_reach - dupont_housing_l;
+    pts = [[wire_hole[0], 0, -stand_h - explode - 25], [wire_hole[0], 0, plate_t + 2],
+           [dht_plug_x, 0, plug_end - wire_bend / 2], [dht_plug_x, 0, plug_end]];
+    for (dy = [-1.5 : 1 : 1.5]) color(["Gold", "DodgerBlue", "OrangeRed", "Black"][dy + 1.5])
+        for (k = [0 : len(pts) - 2])
+            hull() for (q = [pts[k], pts[k + 1]]) translate(q + [0, dy * 1.4, 0]) sphere(d = 1.3, $fn = 8);
+}
+
 module assembly() {
     e = explode;
     color("White") translate([0, 0, -stand_h - e]) stand();
     color("WhiteSmoke") base();
-    fpc_dummy();
+    if (fpc_inside) fpc_dummy(); else wires_dummy();
     dht_dummy();
+    if (rod_type == "pin" && e == 0) for (p = rods) {   // pins only fit the closed stack
+        color("LightGray") translate([p[0], p[1], -stand_h - e + 1]) pin();
+        color("DarkGray") translate([p[0], p[1], -stand_h - e + 0.4]) pin_nut();
+    }
     for (k = [0 : ring_n - 1]) color(k % 2 ? "White" : "GhostWhite", 0.9)
         translate([0, 0, plate_t + k * (ring_h + e) + e]) ring();
     color("White") translate([0, 0, plate_t + ring_n * (ring_h + e) + e]) roof();
@@ -293,13 +366,16 @@ module roof_print() { translate([0, 0, roof_h]) rotate([180, 0, 0]) roof(); }
 
 gap = 2 * (louvre_r + roof_over) + 10;
 if (view == "assembly") assembly();
+else if (view == "section") difference() { assembly(); translate([-100, -100, -100]) cube([200, 100, 300]); }
 else if (view == "stand") stand();
 else if (view == "base") base();
 else if (view == "ring") ring();
 else if (view == "roof") roof_print();
+else if (view == "pins") pins_print();
 else {
     stand();
     translate([gap, 0, 0]) base();
     translate([2 * gap, 0, 0]) ring();
     translate([3 * gap, 0, 0]) roof_print();
+    if (rod_type == "pin") translate([-gap / 2, -gap, 0]) pins_print();
 }

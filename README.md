@@ -93,19 +93,20 @@ Indoor box for the ESPHome "cellar-climate-monitor": a NodeMCU-32S (USB-C) with 
 
 ### `cellar-climate-outdoor-shield.scad`
 
-<img src="images/cellar-climate-outdoor-shield.png" alt="Cellar climate monitor outdoor radiation shield with louvre rings" width="400">
+<img src="images/cellar-climate-outdoor-shield.png" alt="Cellar climate monitor outdoor radiation shield, cut open: louvre rings, mast with the DHT20, printed pins" width="400">
 
-Radiation shield (Stevenson-screen style) for the outdoor AZ DHT20-I2C module and FPC-4P adapter 2 of the "cellar-climate-monitor". It stands on a sill or is taped down, and the flat cable comes in from below after a downward drip loop.
+Radiation shield (Stevenson-screen style) for the outdoor AZ DHT20-I2C module of the "cellar-climate-monitor". It stands on a sill or is taped down, and the cable comes in from below after a downward drip loop.
 
 - 96 mm diameter, 93 mm tall including the stand (default settings)
-- Parts: stand (foot ring with three columns), base (vented plate with a mast), 5 identical louvre rings, roof
-- FPC-4P adapter on the front of the mast with the connector at the bottom, right above the cable slot, so the cable runs straight up into it. The DHT20 sits on the back of the mast, higher up, with the sensor facing out and the plugs hanging down. Fix the boards with M2.5 (or M2) self-tapping screws, 6–8 mm long.
-- Held together by 3 × M3 threaded rod (about 96 mm, a nut at each end) or 3 × M3 × 90 screws (head on the roof, nut pushed up into the pocket under the stand)
+- Parts: stand (foot ring with three columns), base (vented plate with a mast), 5 identical louvre rings, roof, 3 pins with hex nuts
+- The DHT20 sits on the mast with the sensor facing out and the plugs hanging down. Fix it with an M2.5 (or M2) self-tapping screw, 6–8 mm long.
+- FPC-4P adapter 2 stays outside the shield by default (`fpc_inside = false`), somewhere out of the rain. Its four Dupont wires come up through a 6 mm hole in the plate; the plugs pass it one at a time. With `fpc_inside = true` the adapter sits on the front of the mast instead, above a slot for the flat cable.
+- Held together by 3 printed pins (92 mm plus a head that rests on the roof) and 3 printed hex nuts that press onto the pin ends in the stand's nut pockets. `rod_type = "m3"` switches to 3 × M3 threaded rod (about 96 mm, a nut at each end) or 3 × M3 × 90 screws.
 - Mounting: stand it on the sill, or put outdoor double-sided tape under the foot ring
-- Key parameters: `ring_n`, `ring_h`, `louvre_r`, `louvre_in`, `roof_over`, `stand_h`, `rod_r`, `screw_len`, `board_screw_d`, plus the same board dimensions as the indoor box
-- Set `view = "assembly"` to preview the stack with the boards, spread out by `explode`
+- Key parameters: `fpc_inside`, `wire_hole_d`, `rod_type`, `pin_d`, `pin_press`, `ring_n`, `ring_h`, `louvre_r`, `louvre_in`, `roof_over`, `stand_h`, `rod_r`, `board_screw_d`, plus the same board dimensions as the indoor box
+- Set `view = "assembly"` to preview the stack with the boards (spread out by `explode`), or `view = "section"` for the closed stack cut open
 
-**Printing:** white PETG or ASA (PLA softens in the sun). `view = "print"` lays out stand, base, one ring and the roof; `view = "stand"`, `"base"`, `"ring"` or `"roof"` exports one part. Print 5 rings. Stand, base and rings print upright, the roof upside down on its flat top. No supports needed: the louvres and the roof skirt slope at 40–43°, and the standoffs and screw holes on the mast are teardrop-shaped.
+**Printing:** white PETG or ASA (PLA softens in the sun). `view = "print"` lays out stand, base, one ring, the roof and the pins; `view = "stand"`, `"base"`, `"ring"`, `"roof"` or `"pins"` exports one part. Print 5 rings. Stand, base and rings print upright, the roof upside down on its flat top, the pins lying flat (they have a flat underside) with the nuts upright. If the nuts are too tight or too loose on the pins, change `pin_press`. No supports needed: the louvres and the roof skirt slope at 40–43°, and the standoffs and screw holes on the mast are teardrop-shaped.
 
 ## Usage
 
