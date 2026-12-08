@@ -106,7 +106,7 @@ Radiation shield (Stevenson-screen style) for the outdoor AZ DHT20-I2C module of
 - Key parameters: `fpc_inside`, `wire_hole_d`, `rod_type`, `pin_d`, `pin_press`, `ring_n`, `ring_h`, `louvre_r`, `louvre_in`, `roof_over`, `stand_h`, `rod_r`, `board_screw_d`, plus the same board dimensions as the indoor box
 - Set `view = "assembly"` to preview the stack with the boards (spread out by `explode`), or `view = "section"` for the closed stack cut open
 
-**Printing:** white PETG or ASA (PLA softens in the sun). `view = "print"` lays out stand, base, one ring, the roof and the pins; `view = "stand"`, `"base"`, `"ring"`, `"roof"` or `"pins"` exports one part. Print 5 rings. Stand, base and rings print upright, the roof upside down on its flat top, the pins lying flat (they have a flat underside) with the nuts upright. If the nuts are too tight or too loose on the pins, change `pin_press`. No supports needed: the louvres and the roof skirt slope at 40–43°, and the standoffs and screw holes on the mast are teardrop-shaped.
+**Printing:** white PETG or ASA (PLA softens in the sun). `view = "print"` lays out stand, base, one ring, the roof and the pins; `view = "stand"`, `"base"`, `"ring"`, `"roof"` or `"pins"` exports one part. Print 5 rings. Stand, base and rings print upright, the roof upside down on its flat top, the pins lying flat (they have a flat underside) with the nuts upright. If the pins are too tight in the rod holes, lower `pin_d` (default 2.8 mm in 3.4 mm holes); if the nuts are too tight or too loose on the pins, change `pin_press`. No supports needed: the louvres and the roof skirt slope at 40–43°, and the standoffs and screw holes on the mast are teardrop-shaped.
 
 ## Usage
 

@@ -99,7 +99,7 @@ nut_pocket = 6.4;    // nut pockets in the stand, open at the bottom (deep enoug
 screw_len  = 90;     // if you use screws instead of threaded rod: M3 x screw_len, head on the roof
 
 // --- Printed pins (rod_type = "pin") ---
-pin_d       = 3.2;   // pin diameter, in the 3.4 mm rod holes
+pin_d       = 2.8;   // pin diameter, in the 3.4 mm rod holes (3.2 was too tight: printed holes come out small)
 pin_flat    = 0.3;   // flat along the pin's underside, so it lies on the bed
 pin_head_d  = 7;     // head, rests on the roof
 pin_head_h  = 2;
