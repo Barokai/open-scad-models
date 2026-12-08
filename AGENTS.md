@@ -1,0 +1,35 @@
+# AGENTS.md
+
+Guidance for AI agents (and humans) working in this repository. This file is the source of truth; `CLAUDE.md` only imports it.
+
+## What this repo is
+
+Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad` file per part or enclosure in the repo root, shared modules in `lib/enclosure-parts.scad`, preview renders in `images/`. Public repo, no build system, no dependencies, no CI.
+
+## Layout and conventions
+
+- One model per root-level `.scad` file. Key parameters sit at the top and are documented in the file header and in `README.md`.
+- Reusable pieces (rounded box, countersunk hole, vent slots, snap ridge) go into `lib/enclosure-parts.scad` and are loaded with `use <lib/enclosure-parts.scad>`. The library renders nothing on its own. Prefer adding to it over copying modules between files.
+- Units are millimetres. Coordinates for the wall boxes: X along the wall, Y up, Z out of the wall.
+- Models switch their output with a `view` variable (`"print"`, `"assembly"`, single parts such as `"base"`/`"lid"`). `view = "print"` is the default and must stay print-ready: everything printable without supports, base and lid laid out as in the existing boxes.
+- Values estimated from photos are marked `PLACEHOLDER` in the file. Keep the marker until someone has checked them against the real part, and mention it in the README section.
+
+## Generated files
+
+- `*.stl`, `*.3mf` and similar exports are gitignored; do not commit them. Local `stl/` folders are the author's export output.
+- `images/*.png` are committed preview renders referenced from `README.md`. Re-render them when a model's look changes.
+
+## Checking a change
+
+- Render with the OpenSCAD CLI (`openscad -o out.stl file.scad`, add `-D 'view="print"'` for the print layout). The file must render without errors or `assert` failures in every `view` it offers. A render can be slow for the outdoor shield.
+- Look at the result (assembly view for fit, print view for orientation and overhangs) rather than only checking that it compiles.
+
+## Docs
+
+- Update `README.md` in the same change as a model changes: new or changed parameters, dimensions, hardware list, print settings.
+- Each model has a README section with an image, the main dimensions, key parameters, hardware and printing notes. Follow the existing sections.
+- Several boxes belong to ESPHome devices in the separate repo `esphome-configs` (`somfy-blinds`, `cellar-climate-monitor`). Board dimensions and wiring come from there; keep the two in step.
+
+## Git
+
+- Default branch `main`, changes via pull request, squash merge (PR title becomes the commit title), delete the branch after merging.
