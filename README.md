@@ -129,7 +129,7 @@ Holds a desktop PC (210 × 470 × 450 mm, 12–15 kg) to the left of the right l
 
 **Hardware:** four M5 × 40 mm (arms) and two M5 × 25 mm (bracket) socket head screws, six M5 nuts, 25 mm wide Velcro strap (about 1.6 m, the exact length is echoed when rendering), 1 mm rubber pads for the foot (on the arm and inside the cap), 2 mm felt for the bracket.
 
-**Printing:** PETG, 0.2 mm layers. Print the arms and caps with 5 perimeters and at least 40 % infill, because they carry the PC; 4 perimeters and 20–30 % are enough for the bracket. Keep the print orientation: arms flat, caps on their side, so that the load runs along the layers. The arms are 290 mm long and need a bed of at least 240 × 240 mm, placed diagonally. No supports needed. `view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot.
+**Printing:** PETG, 0.2 mm layers. Print the arms and caps with 5 perimeters, 5 top and bottom layers and at least 40 % infill, because they carry the PC; 4 perimeters and 20–30 % are enough for the bracket. Keep the print orientation: arms flat, caps on their side, so that the load runs along the layers. The arms are 290 mm long and need a bed of at least 240 × 240 mm, placed diagonally. No supports needed. `view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot.
 
 **Mounting:**
 

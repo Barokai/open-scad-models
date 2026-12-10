@@ -5,5 +5,3 @@ theme: jekyll-theme-primer
 exclude:
   - AGENTS.md
   - CLAUDE.md
-  - "*.scad"
-  - lib
