@@ -4,7 +4,7 @@ Guidance for AI agents (and humans) working in this repository. This file is the
 
 ## What this repo is
 
-Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad` file per part or enclosure in the repo root, shared modules in `lib/enclosure-parts.scad`, preview renders in `images/`, interactive 3D guides in `docs/`. Public repo, no build system, no dependencies, no CI.
+Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad` file per part or enclosure in the repo root, shared modules in `lib/enclosure-parts.scad`, preview renders in `images/`, interactive 3D guides in `docs/`. Public repo, no build system, no dependencies. The only CI is the GitHub Pages build.
 
 ## Layout and conventions
 
@@ -19,6 +19,11 @@ Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad`
 - `*.stl`, `*.3mf` and similar exports are gitignored; do not commit them. Local `stl/` folders are the author's export output.
 - `images/*.png` are committed preview renders referenced from `README.md`. Re-render them when a model's look changes.
 - `docs/*.html` are committed interactive 3D guides linked from `README.md`. They hold a snapshot of the part geometry and hand-written sizes, so update them when the model or its default parameters change.
+
+## GitHub Pages
+
+- `.github/workflows/pages.yml` publishes `README.md` as the start page, plus every HTML file and image in the repo, to https://barokai.github.io/open-scad-models/ on each push to `main`. Pull requests only build the site. `_config.yml` holds the title and the files left out.
+- A new HTML page is published without further setup. Link it from `README.md` with its full Pages URL, because GitHub shows only the source of HTML files.
 
 ## Checking a change
 

@@ -2,6 +2,8 @@
 
 Parametric 3D-printable models written in [OpenSCAD](https://openscad.org/).
 
+This page and the interactive 3D guides are also available at [barokai.github.io/open-scad-models](https://barokai.github.io/open-scad-models/).
+
 ## Models
 
 ### `circular-lid.scad`
@@ -112,7 +114,7 @@ Radiation shield (Stevenson-screen style) for the outdoor AZ DHT20-I2C module of
 
 <img src="images/flexispot-pc-holder.png" alt="PC holder on a FlexiSpot E7 Flow leg with casters: arms and caps on the foot, path of the Velcro loop, the finished setup, and the view from below" width="800">
 
-**[Interactive 3D assembly guide](docs/flexispot-pc-holder.html)**: download the file and open it in a browser (GitHub shows only its source). It shows the default parameters, steps through the assembly and marks where to measure.
+**[Interactive 3D assembly guide](https://barokai.github.io/open-scad-models/docs/flexispot-pc-holder.html)** ([source](docs/flexispot-pc-holder.html)): shows the default parameters, steps through the assembly and marks where to measure.
 
 Holds a desktop PC (210 × 470 × 450 mm, 12–15 kg) to the left of the right leg of a FlexiSpot E7 Flow desk on casters. The PC stands with its own feet on two arms clamped to the foot of the desk, so it rolls along with the desk and nothing touches the floor. A top bracket and a Velcro loop keep it from tipping. Nothing is drilled.
 
