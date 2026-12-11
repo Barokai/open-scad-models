@@ -118,22 +118,22 @@ Radiation shield (Stevenson-screen style) for the outdoor AZ DHT20-I2C module of
 
 Holds a desktop PC (210 × 470 × 450 mm, 12–15 kg) to the left of the right leg of a FlexiSpot E7 Flow desk on casters. The PC stands with its own feet on two arms clamped to the foot of the desk, so it rolls along with the desk and nothing touches the floor. A top bracket and a Velcro loop keep it from tipping. Nothing is drilled.
 
-- **Arms (2):** one behind and one in front of the column, 290 mm long and 24 mm thick, 45 mm above the floor. They reach below the foot. Raised edges keep the PC in place, and the space between the arms stays open for the bottom intake and the dust filter.
+- **Arms (2):** one behind and one in front of the column, 290 mm long and 24 mm thick, 45 mm above the floor. They reach below the foot, and a 5 mm raised pad fills the recess in the middle of its underside, so the arm presses on the flat middle and not only on the edge next to the PC. Raised edges keep the PC in place, and the space between the arms stays open for the bottom intake and the dust filter.
 - **Caps (2):** grip over the foot, follow its slope and hook under its far edge. Two M5 screws each pull cap and arm together. The rear clamp sits 66–108 mm behind the column, between the desk's power plug and the caster.
 - **Top bracket and counter-clamp:** clamp around the fixed part of the column at the top edge of the PC (526 mm above the floor; the moving part starts at 620 mm). The ledge reaches 30 mm over the PC.
 - **Velcro loop:** up through the slot in the bracket, over the PC, down the glass side and back under the PC
-- Key parameters: `foot_z`, `foot_w`, `foot_rear_at`, `foot_rear_t`, `foot_front_at`, `foot_front_t`, `foot_rear`, `foot_front`, `caster_in`, `caster_sweep`, `col_x`, `col_y`, `col_fixed_h`, `pc_w`, `pc_d`, `pc_h`, `pc_foot_h`, `pc_feet_in`, `arm_len`, `arm_t`, `ledge_l`, `strap_w`
-- Values marked `PLACEHOLDER` in the file were read from a photo (foot thickness, height and lengths, casters) or estimated (the PC's feet). Measure them before printing. For the slope of the foot, measure its thickness at the four points given by `foot_rear_at` and `foot_front_at`; no angle is needed.
-- The file stops with a message if an arm is in the way of a caster, the bracket sits on the moving part of the column, or the arm screws have the wrong length
+- Key parameters: `foot_z`, `foot_w`, `foot_rear_at`, `foot_rear_t`, `foot_front_at`, `foot_front_t`, `foot_recess`, `foot_rim`, `foot_rear`, `foot_front`, `caster_in`, `caster_sweep`, `col_x`, `col_y`, `col_fixed_h`, `pc_w`, `pc_d`, `pc_h`, `pc_foot_h`, `pc_feet_in`, `arm_len`, `arm_t`, `ledge_l`, `strap_w`
+- Values marked `PLACEHOLDER` in the file were read from a photo (foot thickness, height and lengths, casters, how close to the edges the recess in the underside starts) or estimated (the PC's feet). Measure them before printing. For the slope of the foot, measure its thickness at the four points given by `foot_rear_at` and `foot_front_at`; no angle is needed.
+- The file stops with a message if an arm is in the way of a caster, the bracket sits on the moving part of the column, the arm screws have the wrong length, or the raised pad below the foot gets too short
 - Set `view = "assembly"` to preview everything in place, with desk leg, casters, PC and strap
 
-**Hardware:** four M5 × 40 mm (arms) and two M5 × 25 mm (bracket) socket head screws, six M5 nuts, 25 mm wide Velcro strap (about 1.6 m, the exact length is echoed when rendering), 1 mm rubber pads for the foot (on the arm and inside the cap), 2 mm felt for the bracket.
+**Hardware:** four M5 × 40 mm (arms) and two M5 × 25 mm (bracket) socket head screws, six M5 nuts, 25 mm wide Velcro strap (about 1.6 m, the exact length is echoed when rendering), 1 mm rubber pads for the foot (on the raised pad of the arm and inside the cap), 2 mm felt for the bracket.
 
 **Printing:** PETG, 0.2 mm layers. Print the arms and caps with 5 perimeters, 5 top and bottom layers and at least 40 % infill, because they carry the PC; 4 perimeters and 20–30 % are enough for the bracket. Keep the print orientation: arms flat, caps on their side, so that the load runs along the layers. The arms are 290 mm long and need a bed of at least 240 × 240 mm, placed diagonally. No supports needed. `view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot: without the rubber pads, the lower end of its screw side should be about flush with the underside of the foot.
 
 **Mounting:**
 
-1. Hook a cap under the far edge of the foot, swing it down, push the arm under the foot and screw both together. Repeat for the other arm.
+1. Hook a cap under the far edge of the foot, swing it down, push the arm under the foot and screw both together. Hold the arm a little low while you push it in, so its raised pad passes under the edge of the foot, then lift it into the recess. Repeat for the other arm.
 2. Load the arms with a test weight of about 20 kg for a day before the PC goes on.
 3. Put the PC on the arms, glass side away from the column.
 4. Thread the strap through the bracket, put the bracket on the column above the PC, lower it until the ledge rests on the PC, and screw on the counter-clamp.
