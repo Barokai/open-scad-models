@@ -1,0 +1,7 @@
+# GitHub Pages site, built by .github/workflows/pages.yml
+title: OpenSCAD Models
+description: Parametric 3D-printable models written in OpenSCAD
+theme: jekyll-theme-primer
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
