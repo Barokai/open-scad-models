@@ -38,6 +38,10 @@ foot_rear_at = [66, 108];   // clamp position behind the column
 foot_rear_t = [25, 22];     // PLACEHOLDER: foot thickness there
 foot_front_at = [212, 254]; // clamp position in front of the column
 foot_front_t = [19.5, 18];  // PLACEHOLDER: foot thickness there
+// The underside is not flat: the middle sits higher than the two long edges.
+// Foot thickness and foot_z are measured at the edges.
+foot_recess = 5;    // how much higher the flat middle of the underside is
+foot_rim = 10;      // PLACEHOLDER: the step up to the middle lies within this distance from each long edge
 
 /* [Casters] */
 caster_in = 59;     // PLACEHOLDER: caster stem to the end of the foot
@@ -90,6 +94,7 @@ pc_right = leg_out - pc_fit;
 pc_left = pc_right - pc_w;
 arm_left = pc_left - pc_fit - lip_t;
 arm_top = foot_z - pad;                 // the PC's feet stand here
+land_x = -foot_w / 2 + foot_rim;        // PC-side edge of the pad that fills the recess under the foot
 arm_bottom = arm_top - arm_t;
 pc_rear = col_y / 2 + foot_rear_at[1] - lip_t - pc_fit;
 pc_front = pc_rear - pc_d;
@@ -128,6 +133,7 @@ assert(bracket_top < col_top, "The top bracket would sit on the moving part of t
 assert(grip(true)[1] < v_caster(true) - caster_sweep, "The rear arm is in the way of the rear caster.");
 assert(grip(false)[1] < v_caster(false) - caster_sweep, "The front arm is in the way of the front caster.");
 assert(-pc_right - felt > -slot_x + strap_t / 2 + 4, "No room for the strap slot between column and PC.");
+assert(arm_left + arm_len - land_x >= 30, "The pad below the foot is too short, make the arms longer or foot_rim smaller.");
 for (r = [true, false]) {
     assert(screw_tip(r) > arm_bottom, "The arm screws stick out below the arm, use shorter ones.");
     assert(screw_tip(r) < arm_bottom + nut_pocket - nut_h - 1, "The arm screws do not reach through the nuts, use longer ones.");
@@ -178,9 +184,23 @@ module arm_outline(rear) {
 // Arm in place
 module arm(rear) {
     v1 = v_end(rear);
+    g = grip(rear);
     side(rear) difference() {
         union() {
             translate([0, 0, arm_bottom]) linear_extrude(arm_t) arm_outline(rear);
+            // pad that fills the recess in the underside of the foot, so the arm presses
+            // on the flat middle and not only on the edge next to the PC; its PC-side
+            // edge is chamfered, so the arm can be slid in under the foot
+            intersection() {
+                translate([0, 0, arm_top - 0.01]) linear_extrude(foot_recess + 0.01) offset(r = 2) offset(delta = -2)
+                    intersection() {
+                        arm_outline(rear);
+                        translate([-foot_w / 2 + foot_rim - foot_recess, g[0]]) square([foot_w - 2 * foot_rim + foot_recess, g[1] - g[0]]);
+                    }
+                rotate([90, 0, 0]) linear_extrude(2000, center = true) polygon([
+                    [land_x - foot_recess - 0.01, arm_top - 0.01], [land_x, arm_top + foot_recess],
+                    [foot_w, arm_top + foot_recess], [foot_w, arm_top - 0.01]]);
+            }
             translate([0, 0, arm_bottom]) linear_extrude(lip_z - arm_bottom) intersection() {
                 arm_outline(rear);
                 union() {
@@ -304,8 +324,12 @@ module desk_leg() {
     z = foot_z + foot_t(true, 0);
     translate([-col_x / 2, -col_y / 2, foot_z]) cube([col_x, col_y, z - foot_z + col_fixed_h]);
     translate([-32.5, -32.5, z]) cube([65, 65, col_fixed_h + 120]); // moving tube, 65 mm
-    for (r = [true, false]) side(r) hull() for (d = [0, r ? foot_rear : foot_front])
-        translate([-foot_w / 2, col_y / 2 + d - 1, foot_z]) cube([foot_w, 1, foot_t(r, d)]);
+    for (r = [true, false]) side(r) difference() {
+        hull() for (d = [0, r ? foot_rear : foot_front])
+            translate([-foot_w / 2, col_y / 2 + d - 1, foot_z]) cube([foot_w, 1, foot_t(r, d)]);
+        // recess in the underside, here with 3 mm edges
+        translate([-foot_w / 2 + 3, col_y / 2 + 1, foot_z - 1]) cube([foot_w - 6, (r ? foot_rear : foot_front) - 2, foot_recess + 1]);
+    }
 }
 
 module casters() {
@@ -338,9 +362,36 @@ module strap() {
         translate([p[0], 0, p[1]]) cube([t, strap_w, t], center = true);
 }
 
+// Rubber pad on the raised pad of the arm, below the foot
+module arm_rubber(rear) {
+    g = grip(rear);
+    side(rear) translate([0, 0, arm_top + foot_recess]) linear_extrude(pad) offset(delta = -1.5) intersection() {
+        arm_outline(rear);
+        translate([land_x, g[0]]) square([foot_w, g[1] - g[0]]);
+    }
+}
+
+// Rubber pad inside the cap, on top of the foot
+module cap_rubber(rear) {
+    g = grip(rear);
+    t0 = foot_z + foot_t(rear, at(rear)[0] + 1);
+    t1 = foot_z + foot_t(rear, at(rear)[1] - 1);
+    side(rear) translate([-foot_w / 2 + 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(foot_w - 2) polygon([
+        [g[0] + 1, t0], [g[1] - 1, t1], [g[1] - 1, t1 + pad], [g[0] + 1, t0 + pad]]);
+}
+
+// Felt on the bracket: below the ledge and on the side facing the PC
+module bracket_felt() {
+    y = col_y / 2 + col_fit + clamp_wall + flange_l - 2;
+    translate([pc_right - ledge_l + 2, -y, pc_top - felt / 2]) cube([ledge_l - 2 + felt, 2 * y, felt]);
+    translate([pc_right, -y, clamp_z + 2]) cube([felt, 2 * y, pc_top - felt / 2 - clamp_z - 2]);
+}
+
 module assembly() {
     color("orange") { arm(true); arm(false); bracket(); }
     color("gold") { cap(true); cap(false); counter_clamp(); }
+    color("teal") for (r = [true, false]) { arm_rubber(r); cap_rubber(r); }
+    color("purple") bracket_felt();
     if (show_ghosts) {
         color("red") strap();
         color("dimgray") desk_leg();
