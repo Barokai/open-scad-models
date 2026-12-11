@@ -117,7 +117,7 @@ function foot_t(rear, d) = th(rear)[0] + (th(rear)[1] - th(rear)[0]) * (d - at(r
 
 function cap_top(rear) = foot_z + th(rear)[0] + pad + cap_t;
 head_h = 5.5;
-nut_pocket = 16;
+nut_pocket = 18;  // depth of the nut pockets in the arms
 function screw_tip(rear) = cap_top(rear) - head_h - arm_screw_l;
 
 echo(str("Velcro strap: ", strap_w, " mm wide, at least ", ceil((2 * (pc_w + pc_h) + 210) / 100) / 10, " m long"));
@@ -130,7 +130,7 @@ assert(grip(false)[1] < v_caster(false) - caster_sweep, "The front arm is in the
 assert(-pc_right - felt > -slot_x + strap_t / 2 + 4, "No room for the strap slot between column and PC.");
 for (r = [true, false]) {
     assert(screw_tip(r) > arm_bottom, "The arm screws stick out below the arm, use shorter ones.");
-    assert(screw_tip(r) < arm_bottom + nut_pocket - 4, "The arm screws do not reach through the nuts, use longer ones.");
+    assert(screw_tip(r) < arm_bottom + nut_pocket - nut_h - 1, "The arm screws do not reach through the nuts, use longer ones.");
 }
 
 // ---------------------------------------------------------------------------
