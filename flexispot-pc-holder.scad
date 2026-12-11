@@ -362,9 +362,36 @@ module strap() {
         translate([p[0], 0, p[1]]) cube([t, strap_w, t], center = true);
 }
 
+// Rubber pad on the raised pad of the arm, below the foot
+module arm_rubber(rear) {
+    g = grip(rear);
+    side(rear) translate([0, 0, arm_top + foot_recess]) linear_extrude(pad) offset(delta = -1.5) intersection() {
+        arm_outline(rear);
+        translate([land_x, g[0]]) square([foot_w, g[1] - g[0]]);
+    }
+}
+
+// Rubber pad inside the cap, on top of the foot
+module cap_rubber(rear) {
+    g = grip(rear);
+    t0 = foot_z + foot_t(rear, at(rear)[0] + 1);
+    t1 = foot_z + foot_t(rear, at(rear)[1] - 1);
+    side(rear) translate([-foot_w / 2 + 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(foot_w - 2) polygon([
+        [g[0] + 1, t0], [g[1] - 1, t1], [g[1] - 1, t1 + pad], [g[0] + 1, t0 + pad]]);
+}
+
+// Felt on the bracket: below the ledge and on the side facing the PC
+module bracket_felt() {
+    y = col_y / 2 + col_fit + clamp_wall + flange_l - 2;
+    translate([pc_right - ledge_l + 2, -y, pc_top - felt / 2]) cube([ledge_l - 2 + felt, 2 * y, felt]);
+    translate([pc_right, -y, clamp_z + 2]) cube([felt, 2 * y, pc_top - felt / 2 - clamp_z - 2]);
+}
+
 module assembly() {
     color("orange") { arm(true); arm(false); bracket(); }
     color("gold") { cap(true); cap(false); counter_clamp(); }
+    color("teal") for (r = [true, false]) { arm_rubber(r); cap_rubber(r); }
+    color("purple") bracket_felt();
     if (show_ghosts) {
         color("red") strap();
         color("dimgray") desk_leg();
