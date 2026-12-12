@@ -14,6 +14,7 @@ This page and the interactive 3D guides are also available at [barokai.github.io
   - [`cellar-climate-indoor-box.scad`](#cellar-climate-indoor-boxscad)
   - [`cellar-climate-outdoor-shield.scad`](#cellar-climate-outdoor-shieldscad)
   - [`flexispot-pc-holder.scad`](#flexispot-pc-holderscad)
+  - [`flexispot-subwoofer-cradle.scad`](#flexispot-subwoofer-cradlescad)
 - [Usage](#usage)
 
 ## Models
@@ -169,6 +170,35 @@ Keep the print orientation of the exported parts, so that the load runs along th
 5. Close the strap around the PC. To take the PC out, open the strap, loosen the screws and push the bracket up.
 
 The two-part column clamp with a Velcro strap is inspired by the [PC holder for FlexiSpot](https://makerworld.com/de/models/2666574-pc-holder-for-flexispot) on MakerWorld.
+
+### `flexispot-subwoofer-cradle.scad`
+
+<img src="images/flexispot-subwoofer-cradle.png" alt="Subwoofer hanging in one strap from a printed hanger clamped to the sloped L bracket behind the right desk leg, next to the PC in its holder" width="800">
+
+Hangs the subwoofer of a Logitech Z533 (265 × 255 × 195 mm, 4 kg) under the rear of the desktop of the same FlexiSpot E7 Flow, behind the right column. It is clamped to the sloped L bracket that continues the leg's top rail towards the back of the desk, so it rises and lowers with the desktop and nothing is drilled. Satellites and control pod on the desk need no extra cable length; only the 3.5 mm cable from the PC needs a loop of about 40 cm for the travel between sitting (71 cm) and standing (108 cm). The driver faces left, into the space behind the PC, and the jacks on the back face right.
+
+- **Hanger:** a 221 × 144 mm deck that lies on the subwoofer's top (through felt), with a fixed jaw standing up from it. The vertical side (web) of the L bracket goes between the fixed jaw and a loose jaw, both lined with rubber, and two M5 bolts below the web's lower edge pull the jaws together. A ledge at the foot of the fixed jaw stops the loose jaw so the two stay parallel. The L's flat strip points inwards and its web is the outer edge; the jaws grip the web 120–175 mm behind the column centre and end 7 mm below the desktop, clear of the flat strip.
+- **Strap (1):** round the middle of the subwoofer: around the bar at one end of the deck, down the side, under the subwoofer, up the other side and around the bar at the other end. The deck covers the middle 144 mm of the subwoofer's top (120–264 mm behind the column centre), which keeps it from tipping forwards or backwards.
+- **Safety loop:** a short Velcro strap (20 mm wide, at most 2 mm thick, about 30 cm) runs through a tunnel on the deck just behind the jaws, up the outside of the web and the inner edge of the flat strip, and between the flat strip and the desktop. It hangs slack and only carries the subwoofer if the clamp ever slips.
+- **Position:** the subwoofer hangs 62–317 mm behind the column centre and 50 mm left to 145 mm right of it, 3 mm inside the rear edge of the desktop. Seen from above, nothing of it overlaps the PC (8 mm gap to the strap) or the PC holder's top bracket (5.5 mm), so the desk can go to its lowest position. At 71 cm it hangs 355–620 mm above the floor, at 108 cm 725–990 mm.
+- Key parameters: `desk_top` (assembly view only), `wing_tip`, `wing_l`, `wing_t`, `wing_ref`, `wing_ref_d`, `wing_slope`, `web_x`, `flange_w`, `desk_t`, `desk_back`, `sub_x0`, `sub_y0`, `clamp_y`, `deck_y`, `jaw_t`, `jaw_clear`, `strap_w`, `safety_w`, `safety_t`
+- Measured: the bracket is an L of about 3 mm sheet, about 165 mm long, its tip about 175 mm behind the column's back face, its web 40 mm deep 90 mm behind the end of the rail; the desktop's rear edge is about 285 mm behind the column's back face. Values marked `PLACEHOLDER` are still estimated from photos: how steeply the web's lower edge rises towards the tip, where the web sits left/right of the column centre, the width of the flat strip, the desktop thickness, and the rail (assembly view only). The hanger tolerates a few millimetres of difference: it simply sits a little higher or lower on the web.
+- The file stops with a message if the subwoofer or the strap would touch the PC or its top bracket, the subwoofer sticks out behind the desktop, the jaws are not on the bracket or the web is too shallow there, the jaws, the strap bar or the safety tunnel do not fit on the deck, the safety strap is too close to the bracket's tip, or the bolts have the wrong length. When rendering it echoes the length of both straps, the subwoofer's height above the floor and how much of the web the jaws grip.
+- Set `view = "assembly"` to preview everything in place, with the PC holder, PC, desk leg, desktop, rail and bracket; set `desk_top = 1080` for the standing height
+
+**Hardware:** two M5 × 25 mm bolts with washers and two M5 nuts, one 38 mm wide strap with a buckle or Velcro, about 1.2 m long (the exact length is echoed when rendering), a short Velcro strap for the safety loop (20 mm wide, at most 2 mm thick, about 30 cm), 1 mm solid rubber (on both jaws), 2 mm felt (under the deck).
+
+**Printing:** PETG, 0.2 mm layers, 4 perimeters, 30 % infill. The hanger prints flat on its deck with the fixed jaw standing up, the loose jaw flat on the face that touches the web, nut pockets up. No supports needed. The safety tunnel's roof prints as a short bridge. `view = "print"` shows both parts (221 × 207 mm); `"hanger"` or `"jaw"` exports one part.
+
+**Mounting:**
+
+1. Press the nuts into the pockets of the loose jaw. Stick rubber onto the inner faces of both jaws, above the ledge, and felt under the deck.
+2. Put the bolts through the fixed jaw and the loose jaw and turn them a few turns into the nuts, leaving the jaws far enough apart for the web and the rubber.
+3. Lift the hanger from below so the web of the L bracket slides between the jaws, the bolts just below its lower edge and the strap bar about 190 mm behind the column centre (the middle of the subwoofer). Tighten the bolts evenly until the loose jaw sits on the ledge.
+4. Thread the short Velcro strap through the tunnel behind the jaws, up both sides of the bracket and between its flat strip and the desktop, and close it so it is just slack.
+5. Pull down on the hanger with about 10 kg before the subwoofer goes in.
+6. Thread the strap around the left bar, hold the subwoofer up against the deck with the driver to the left, run the strap down, under it and up, and close it around the right bar.
+7. Lower and raise the desk once and check that nothing touches the PC, its top bracket or the column.
 
 ## Usage
 
