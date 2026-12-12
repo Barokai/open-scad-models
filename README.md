@@ -131,7 +131,22 @@ Holds a desktop PC (210 × 470 × 450 mm, 12–15 kg) to the left of the right l
 
 <img src="images/flexispot-pc-holder-pads.png" alt="Where the rubber and felt go: left, arms pulled out and caps lifted, with rubber on the raised pad of each arm and on top of the foot inside each cap; right, the top bracket lifted, with felt below the ledge and on the side facing the PC" width="800">
 
-**Printing:** PETG, 0.2 mm layers. Print the arms and caps with 5 perimeters, 5 top and bottom layers and at least 40 % infill, because they carry the PC; 4 perimeters and 20–30 % are enough for the bracket. Keep the print orientation: arms flat, caps on their side, so that the load runs along the layers. The arms are 290 mm long and need a bed of at least 240 × 240 mm, placed diagonally. No supports needed. `view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot: without the rubber pads, the lower end of its screw side should be about flush with the underside of the foot.
+**Printing:** PETG, no supports. The arms and caps carry the PC, so print them with the settings below; the same settings work for the bracket and counter-clamp, though 4 walls and 20–30 % infill would be enough there. In Bambu Studio they are in the **Prepare** tab, right-hand panel, **Process** (switch on **Advanced** if a setting is hidden; right-click a part → **Add settings** to change it for that part only):
+
+| Setting | Value | Where in Bambu Studio |
+|---|---|---|
+| Filament | PETG | Filament list, left panel |
+| Layer height | 0.2 mm | Process → Quality |
+| Wall loops | 5 | Process → Strength → Walls |
+| Top shell layers | 5 | Process → Strength → Top/bottom shells |
+| Bottom shell layers | 5 | Process → Strength → Top/bottom shells |
+| Sparse infill density | 40 % or more | Process → Strength → Sparse infill |
+| Sparse infill pattern | Gyroid | Process → Strength → Sparse infill |
+| Enable support | off | Process → Support |
+
+Keep the print orientation of the exported parts, so that the load runs along the layers: arms flat, caps on their side, the top bracket upside down with its ledge on the bed, the counter-clamp on its bottom face. The arms are 290 mm long and need a bed of at least 240 × 240 mm; turn them about 45° to lie diagonally, one arm per plate.
+
+`view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot: without the rubber pads, the lower end of its screw side should be about flush with the underside of the foot.
 
 **Mounting:**
 
