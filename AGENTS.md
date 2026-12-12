@@ -23,6 +23,7 @@ Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad`
 ## GitHub Pages
 
 - `.github/workflows/pages.yml` publishes `README.md` as the start page, plus every HTML file and image in the repo, to https://barokai.github.io/open-scad-models/ on each push to `main`. Pull requests only build the site. `_config.yml` holds the title and the files left out.
+- `assets/css/style.scss` loads the Primer theme and adds a dark variant that follows `prefers-color-scheme`. Keep new page styling there.
 - A new HTML page is published without further setup. Link it from `README.md` with its full Pages URL, because GitHub shows only the source of HTML files.
 
 ## Checking a change
@@ -33,6 +34,7 @@ Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad`
 ## Docs
 
 - Update `README.md` in the same change as a model changes: new or changed parameters, dimensions, hardware list, print settings.
+- Add each new model section to the **Contents** list at the top of `README.md`. Anchors are the heading text in lower case without backticks and dots (the heading `` ### `foo-bar.scad` `` gets `#foo-barscad`); GitHub and the Pages site produce the same ones.
 - Each model has a README section with an image, the main dimensions, key parameters, hardware and printing notes. Follow the existing sections.
 - Several boxes belong to ESPHome devices in the separate repo `esphome-configs` (`somfy-blinds`, `cellar-climate-monitor`). Board dimensions and wiring come from there; keep the two in step.
 
