@@ -4,6 +4,18 @@ Parametric 3D-printable models written in [OpenSCAD](https://openscad.org/).
 
 This page and the interactive 3D guides are also available at [barokai.github.io/open-scad-models](https://barokai.github.io/open-scad-models/).
 
+**Contents**
+
+- [Models](#models)
+  - [`circular-lid.scad`](#circular-lidscad)
+  - [`planter-inner-box.scad`](#planter-inner-boxscad)
+  - [`soundbar-wall-bracket.scad`](#soundbar-wall-bracketscad)
+  - [`somfy-blinds-enclosure.scad`](#somfy-blinds-enclosurescad)
+  - [`cellar-climate-indoor-box.scad`](#cellar-climate-indoor-boxscad)
+  - [`cellar-climate-outdoor-shield.scad`](#cellar-climate-outdoor-shieldscad)
+  - [`flexispot-pc-holder.scad`](#flexispot-pc-holderscad)
+- [Usage](#usage)
+
 ## Models
 
 ### `circular-lid.scad`
