@@ -188,7 +188,20 @@ Hangs the subwoofer of a Logitech Z533 (265 × 255 × 195 mm, 4 kg) under the re
 
 **Hardware:** two M5 × 25 mm bolts with washers and two M5 nuts, one 38 mm wide strap with a buckle or Velcro, about 1.2 m long (the exact length is echoed when rendering), a short Velcro strap for the safety loop (20 mm wide, at most 2 mm thick, about 30 cm), 1 mm solid rubber (on both jaws), 2 mm felt (under the deck).
 
-**Printing:** PETG, 0.2 mm layers, 4 perimeters, 30 % infill. The hanger prints flat on its deck with the fixed jaw standing up, the loose jaw flat on the face that touches the web, nut pockets up. No supports needed. The safety tunnel's roof prints as a short bridge. `view = "print"` shows both parts (221 × 207 mm); `"hanger"` or `"jaw"` exports one part.
+**Printing:** PETG, no supports, with the same settings as the PC holder's arms and caps. The fixed jaw stands upright, so the subwoofer's weight pulls across its layers, and these settings make the jaw almost solid. In Bambu Studio they are in the **Prepare** tab, right-hand panel, **Process** (switch on **Advanced** if a setting is hidden):
+
+| Setting | Value | Where in Bambu Studio |
+|---|---|---|
+| Filament | PETG | Filament list, left panel |
+| Layer height | 0.2 mm | Process → Quality |
+| Wall loops | 5 | Process → Strength → Walls |
+| Top shell layers | 5 | Process → Strength → Top/bottom shells |
+| Bottom shell layers | 5 | Process → Strength → Top/bottom shells |
+| Sparse infill density | 40 % | Process → Strength → Sparse infill |
+| Sparse infill pattern | Gyroid | Process → Strength → Sparse infill |
+| Enable support | off | Process → Support |
+
+Keep the print orientation of the exported parts: the hanger flat on its deck with the fixed jaw standing up, the loose jaw flat on the face that touches the web, nut pockets up (press the nuts in after printing). The safety tunnel's roof prints as a short bridge with the default bridge settings. Both parts fit on one plate; on a smooth PEI plate, put glue stick under the deck so the PETG does not stick too hard. `view = "print"` shows both parts (221 × 207 mm); `"hanger"` or `"jaw"` exports one part.
 
 **Mounting:**
 
