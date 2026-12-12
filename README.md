@@ -14,6 +14,7 @@ This page and the interactive 3D guides are also available at [barokai.github.io
   - [`cellar-climate-indoor-box.scad`](#cellar-climate-indoor-boxscad)
   - [`cellar-climate-outdoor-shield.scad`](#cellar-climate-outdoor-shieldscad)
   - [`flexispot-pc-holder.scad`](#flexispot-pc-holderscad)
+  - [`flexispot-subwoofer-cradle.scad`](#flexispot-subwoofer-cradlescad)
 - [Usage](#usage)
 
 ## Models
