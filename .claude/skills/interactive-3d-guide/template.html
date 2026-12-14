@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 3D assembly guide for MODEL.scad. Holds a snapshot of the part geometry in PARTS (default
+     parameters, 1/20 mm); labels, camera positions and the sizes in the text are written by hand.
+     Update it together with the model. Loads three.js and a font from a CDN. -->
+<!-- guide-parts: rebuild PARTS with python .claude/skills/interactive-3d-guide/scripts/build_guide.py docs/MODEL.html
+use ../MODEL.scad
+# part         OpenSCAD statement, leaving the part where it sits in the assembly
+part_a         part_a_in_place();
+part_b         part_b_in_place();
+context        desk();
+-->
+<title>TITLE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#e9e5de,#1d1b19);--stage:#d9d2c7;--ink:light-dark(#1b1917,#f1ece4);--mute:light-dark(#5b554d,#b5ada2);--line:light-dark(#b9b1a4,#4a4540);--or:light-dark(#c24a00,#ff8a3c);--red:light-dark(#b8141c,#ff5b5b);--teal:light-dark(#0b7d72,#2fd1bf);--pur:light-dark(#7a3fc4,#b98cff);--card:light-dark(#f6f3ee,#272421)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px)}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:40px 0 10px;font-weight:700}
+p{margin:0 0 10px;max-width:68ch}
+.stage{position:relative;height:min(68vh,660px);min-height:430px;background:var(--stage);border-radius:6px;overflow:hidden;margin-top:18px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lb{position:absolute;font-size:14px;line-height:1.25;font-weight:500;background:var(--card);color:var(--ink);padding:5px 9px;border-radius:4px;max-width:190px;pointer-events:none}
+.lb.r{border:2px solid var(--red)}.lb.o{border:2px solid var(--or)}.lb.t{border:2px solid var(--teal)}.lb.p{border:2px solid var(--pur)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 12px;cursor:pointer;text-align:left}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cap{margin-top:14px;min-height:78px;font-size:17px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:700}td:first-child{font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px}
+.n{white-space:nowrap}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lb{font-size:13px;max-width:118px;padding:3px 6px}.stage{height:62vh}}
+</style></head><body><div class="w">
+<!-- ===== Text: a headline that says what the part does, one line on colours and controls. -->
+<h1>HEADLINE</h1>
+<p>INTRO. Orange parts are printed, grey is the existing furniture. Drag to turn, scroll or pinch to zoom.</p>
+<div class="stage" id="stage"><svg id="ld"></svg></div>
+<div class="steps" id="steps"></div>
+<div class="views" id="views"></div>
+<div class="cap" id="cap" aria-live="polite"></div>
+<div class="two"><section><h2>What each part does</h2>
+<table><tr><th>Part</th><th>Job</th></tr>
+<tr><td>Part A</td><td>What it does.</td></tr>
+</table></section><section><h2>Check before printing</h2><p>Values marked PLACEHOLDER in the model.</p>
+<table><tr><th>What</th><th class="n">Assumed now</th></tr>
+<tr><td>Some size</td><td class="n">25 mm</td></tr>
+</table></section></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const PARTS={};
+const T=THREE;T.ColorManagement.legacyMode=false;
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.62,metalness:.05,...o});
+// ===== Materials. Printed parts orange, hardware steel, rubber teal, felt purple, straps red.
+const M={or:mat(0xff7a1a),or2:mat(0xffa54d),desk:mat(0x3b3d40,{metalness:.25,roughness:.5}),blk:mat(0x101010,{roughness:.8}),
+ steel:mat(0xc9ccd0,{metalness:.7,roughness:.35}),red:mat(0xd81f26,{roughness:.9,side:T.DoubleSide}),rub:mat(0x14a89a,{roughness:.85}),felt:mat(0x8e5bd6,{roughness:1})};
+// ===== Which exported part goes into which group, with which material: [part, group, material]
+const OBJ=[['part_a','a','or'],['part_b','b','or2'],['context','ctx','desk']];
+// ===== Groups appear in an assembly step and slide in from an offset (mm) during it.
+// step: index in STEPS; from: start offset; t: [start, end] within the step (0..1);
+// views: only shown in these view ids (for measuring marks and the like).
+const GROUPS={ctx:{step:0},a:{step:1,from:[0,0,-150]},b:{step:2,from:[120,0,0],t:[0,.6]}};
+// ===== Steps: one button each, shown in order. cam and at are camera position and target (mm, Z up).
+const STEPS=[
+ {id:'start',n:'1. Starting point',cam:[-900,-1200,700],at:[0,0,300],c:'What is there before anything is mounted.'},
+ {id:'part-a',n:'2. Part A',cam:[-700,-900,500],at:[0,0,200],c:'Where part A goes and how.'},
+ {id:'part-b',n:'3. Part B',cam:[-700,-900,500],at:[0,0,200],c:'Where part B goes and how.'}];
+// ===== Extra views: s is the step whose end state they show. Options:
+// ghost: groups drawn see-through; lift: {group:[dx,dy,dz]} to pull parts apart; below: 1 lets the camera go under the floor.
+const VIEWS=[
+ {id:'close-up',n:'Close-up',s:2,cam:[-300,-400,300],at:[0,0,200],c:'A detail worth a closer look.'},
+ {id:'apart',n:'Pulled apart',s:2,lift:{b:[80,0,0]},cam:[-500,-600,400],at:[0,0,200],c:'Part B pulled off to show what is between.'},
+ {id:'below',n:'From below',s:2,below:1,cam:[60,-420,-1080],at:[0,0,70],c:'Seen through the floor.'}];
+// ===== Labels per step or view id: [text, [x,y,z] the line points at, colour class o|r|t|p or ''].
+const L={'part-a':[['Part A',[0,0,100],'o']],apart:[['Part B, pulled off',[80,0,100],'o']]};
+// ===== Hand-built scene pieces (screws, straps, a box for the device it holds). Add them to a group.
+function extra(G,h){/* h.box(G.a,M.steel,[x0,y0,z0],[x1,y1,z1]); h.tube(G.b,[[x,y,z],...],r,M.red) */}
+// ===== Per-frame changes beyond sliding groups in, e.g. revealing a strap: s step, u progress 0..1, v current step or view.
+function custom(s,u,v){}
+const FLOOR=true,BG=0xd9d2c7;
+
+// ---------- engine: usually no changes needed below ----------
+const $=id=>document.getElementById(id),stage=$('stage'),svg=$('ld');
+const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;stage.prepend(ren.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,20,8000);cam.up.set(0,0,1);sc.background=new T.Color(BG);
+const ctl=new T.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.minDistance=150;ctl.maxDistance=3000;ctl.maxPolarAngle=1.53;
+sc.add(new T.HemisphereLight(0xffffff,0xb8ab9b,.62));
+const sun=new T.DirectionalLight(0xfff2e0,.8);sun.position.set(-700,-800,1300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-700,right:700,top:700,bottom:-700,near:200,far:3500});sun.shadow.bias=-.0006;sc.add(sun);
+const fill=new T.DirectionalLight(0xffffff,.22);fill.position.set(-500,900,500);sc.add(fill);
+const under=new T.DirectionalLight(0xffffff,.55);under.position.set(-500,-600,-900);under.visible=false;sc.add(under);
+if(FLOOR){const f=new T.Mesh(new T.PlaneGeometry(20000,20000),mat(0xd0c9be,{roughness:1}));f.receiveShadow=true;sc.add(f)}
+const edges=(m,c=0x000000,o=.35,a=28)=>{m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry,a),new T.LineBasicMaterial({color:c,transparent:true,opacity:o})));return m};
+const add=(g,geo,m,p,e=1)=>{const x=new T.Mesh(geo,m);if(p)x.position.set(...p);x.castShadow=x.receiveShadow=true;if(e)edges(x);g.add(x);return x};
+const box=(g,m,a,b,e=1)=>add(g,new T.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),m,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],e);
+const tube=(g,pts,r,m,n=80)=>{const x=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,10),m);x.castShadow=true;g.add(x);return x};
+const G={};const grp=k=>G[k]||(G[k]=(()=>{const g=new T.Group();sc.add(g);return g})());
+for(const k in GROUPS)grp(k);
+for(const[k,g,m]of OBJ){const d=PARTS[k];if(!d){console.warn('missing part',k);continue}const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(d.v.map(x=>x/20),3));ge.setIndex(d.i);const n=ge.toNonIndexed();n.computeVertexNormals();add(grp(g),n,M[m])}
+extra(G,{add,box,tube,edges,mat,M});
+for(const k in G)G[k].traverse(o=>{if(o.material){o.material=o.material.clone();o.userData.o=o.material.opacity;o.userData.t=o.material.transparent;o.userData.c=o.castShadow}});
+const ghost=(g,on)=>g.traverse(o=>{const m=o.material;if(!m||m.userData.ghost===on)return;m.userData.ghost=on;m.transparent=on||o.userData.t;m.opacity=o.userData.o*(on?(o.isLineSegments?1.3:.1):1);m.depthWrite=!on;m.needsUpdate=true;o.castShadow=on?false:o.userData.c});
+const ease=u=>u<.5?4*u**3:1-((-2*u+2)**3)/2,seg=(u,a,b)=>ease(Math.min(1,Math.max(0,(u-a)/(b-a))));
+const pose=(s,u)=>{const at=n=>s>n?1:s==n?u:0;
+ for(const k in G){const o=GROUPS[k]||{step:0},f=o.from||[0,0,0],t=o.t||[0,1],q=1-seg(at(o.step),t[0],t[1]),l=(cur.lift||{})[k]||[0,0,0];
+  G[k].visible=s>=o.step&&(!o.views||o.views.includes(cur.id));G[k].position.set(f[0]*q+l[0],f[1]*q+l[1],f[2]*q+l[2])}
+ custom(s,u,cur)};
+let cur=STEPS.at(-1),lab=[],t0=0,s=STEPS.length-1,u=1,from=null;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fit=()=>{const a=cam.aspect;return a<1.25?1.25/a:1};
+function go(v,anim){cur=v;const si=STEPS.indexOf(v),ns=si>=0?si:v.s;for(const k in G)ghost(G[k],!!(v.ghost||[]).includes(k));ctl.maxPolarAngle=v.below?3:1.53;under.visible=!!v.below;const f=fit(),A=new T.Vector3(...v.at),C=new T.Vector3(...v.cam).sub(A).multiplyScalar(f).add(A);
+ anim=anim&&!still;from=anim?{c:cam.position.clone(),a:ctl.target.clone(),C,A}:null;if(!anim){cam.position.copy(C);ctl.target.copy(A)}
+ u=anim&&si>=0&&ns>0?0:1;s=ns;t0=performance.now();lab.forEach(l=>{l.e.remove();l.p.remove()});svg.innerHTML='';
+ lab=(L[v.id]||[]).map(([t,p,c])=>{const e=document.createElement('div');e.className='lb '+c;e.textContent=t;stage.append(e);const q=document.createElementNS('http://www.w3.org/2000/svg','g');svg.append(q);return{e,p:q,c,v:new T.Vector3(...p)}});
+ $('cap').textContent=v.c;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v.id))}
+const all=[...STEPS,...VIEWS],btn=v=>`<button data-v="${v.id}" aria-pressed="false">${v.n}</button>`;$('steps').innerHTML=STEPS.map(btn).join('');$('views').innerHTML=VIEWS.map(btn).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(all.find(v=>v.id==b.dataset.v),true)});
+ctl.addEventListener('start',()=>from=null);
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const LC={r:'var(--red)',o:'var(--or)',t:'var(--teal)',p:'var(--pur)'};
+function labels(show){const W=stage.clientWidth,H=stage.clientHeight,side={l:[],r:[]};svg.style.opacity=show?1:0;
+ for(const l of lab){const q=l.v.clone().project(cam);l.x=(q.x+1)/2*W;l.y=(1-q.y)/2*H;l.e.style.opacity=show?1:0;l.w=l.e.offsetWidth;l.h=l.e.offsetHeight}
+ const o=[...lab].sort((a,b)=>a.x-b.x);o.forEach((l,i)=>(i<o.length/2?side.l:side.r).push(l));
+ for(const k in side){const a=side[k].sort((p,q)=>p.y-q.y);let y=10;a.forEach(l=>{l.t=Math.max(y,l.y-l.h/2);y=l.t+l.h+10});let m=H-10;[...a].reverse().forEach(l=>{l.t=Math.min(l.t,m-l.h);m=l.t-10});
+  for(const l of a){const x=k=='l'?10:W-10-l.w;l.e.style.transform=`translate(${x}px,${l.t}px)`;l.e.style.left=l.e.style.top=0;const ex=k=='l'?x+l.w:x,c=LC[l.c]||'var(--ink)';l.p.innerHTML=`<line x1="${ex}" y1="${l.t+l.h/2}" x2="${l.x}" y2="${l.y}" style="stroke:var(--card)" stroke-width="5" opacity=".7"/><line x1="${ex}" y1="${l.t+l.h/2}" x2="${l.x}" y2="${l.y}" style="stroke:${c}" stroke-width="2"/><circle cx="${l.x}" cy="${l.y}" r="4.5" style="fill:${c};stroke:var(--card)" stroke-width="1.5"/>`}}}
+const loop=t=>{const e=t-t0;if(from){const k=ease(Math.min(1,e/900));cam.position.lerpVectors(from.c,from.C,k);ctl.target.lerpVectors(from.a,from.A,k);if(k>=1)from=null}
+ if(u<1)u=Math.min(1,Math.max(0,(e-500)/2200));pose(s,u);ctl.update();ren.render(sc,cam);labels(u>=1&&!from);requestAnimationFrame(loop)};
+new ResizeObserver(size).observe(stage);size();
+const byHash=()=>all.find(v=>'#'+v.id==location.hash);addEventListener('hashchange',()=>go(byHash()||STEPS.at(-1),true));go(byHash()||STEPS.at(-1),false);requestAnimationFrame(loop);
+}</script></body></html>

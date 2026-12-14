@@ -18,7 +18,7 @@ Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad`
 
 - `*.stl`, `*.3mf` and similar exports are gitignored; do not commit them. Local `stl/` folders are the author's export output.
 - `images/*.png` are committed preview renders referenced from `README.md`. Re-render them when a model's look changes.
-- `docs/*.html` are committed interactive 3D guides linked from `README.md`. They hold a snapshot of the part geometry and hand-written sizes, so update them when the model or its default parameters change.
+- `docs/*.html` are committed interactive 3D guides linked from `README.md`. They hold a snapshot of the part geometry and hand-written sizes, so update them when the model or its default parameters change. The skill `.claude/skills/interactive-3d-guide` describes how they are built and has the scripts: `build_guide.py` rebuilds a guide's part geometry from the model, `shot.py` takes screenshots of its views.
 
 ## GitHub Pages
 
