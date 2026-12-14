@@ -29,8 +29,20 @@ How it works:
    - Every part needs a module call that leaves it where it sits in the assembly (not in its print position). Add a small wrapper module to the model if needed, such as `module place() { translate(...) children(); }`.
    - Only modules and functions are visible through `use`, not the model's variables. Move expressions into a module or function.
    - STL keeps no colour and drops `%` and `*` objects, so the ghost furniture (desk leg, the device being held) needs modules that draw it without those modifiers.
-   - When the page lists two `use` files, module names must not clash between them; OpenSCAD silently takes one. Check the bounding boxes the script prints.
+   - A guide can load several model files, for example the PC holder's desk leg as furniture for the subwoofer hanger. OpenSCAD silently takes one of two modules with the same name, so the script guards against that (see the next step).
 3. **Copy `template.html` to `docs/<model>.html`** and fill in the `guide-parts` comment: `use ../<model>.scad`, optional `set name=value` lines (passed as `-D`), then one `part  statement;` line per mesh. Split parts that move or are coloured separately into their own lines.
+
+   With more than one file, give each a short name and prefix a part with the file it comes from. That part is then rendered with only that file loaded. A part without a prefix loads all files, and the build stops if it calls a module or function that more than one of them defines.
+
+   ```
+   use ../flexispot-subwoofer-cradle.scad as sub
+   use ../flexispot-pc-holder.scad as pc
+   strap     sub: strap();
+   pc_strap  pc: strap();
+   leg       desk_leg();
+   ```
+
+   Without `as`, the name is the file name without `.scad`.
 4. **Build:** `python .claude/skills/interactive-3d-guide/scripts/build_guide.py docs/<model>.html`. It prints triangles and the bounding box of each part; check them against the model. Keep the page well below 300 KB: if a part is large, render it with fewer facets (a `set` line works when the model takes `$fn` from a top-level variable).
 5. **Fill in the script blocks:** `M` materials, `OBJ` (part, group, material), `GROUPS` (in which step a group appears and the offset it slides in from), `STEPS`, `VIEWS` (`s` = which step's end state, `ghost`, `lift`, `below`), `L` labels, and the text and tables in the HTML. Use `extra()` for hand-built objects (screws, straps, a simple box for the device) and `custom()` for animation beyond sliding in, such as revealing a strap along its path with `setDrawRange` as in the PC holder guide.
 6. **Look at every step and view** (see Checking) and fix camera positions and label points until each picture shows what its caption says.
