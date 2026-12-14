@@ -2,7 +2,7 @@
 
 Parametric 3D-printable models written in [OpenSCAD](https://openscad.org/).
 
-This page and the interactive 3D guides are also available at [barokai.github.io/open-scad-models](https://barokai.github.io/open-scad-models/).
+This page and the interactive 3D guides are also available at [barokai.github.io/open-scad-models](https://barokai.github.io/open-scad-models/). How the guides are made, with a template and scripts to build new ones: [`.claude/skills/interactive-3d-guide`](https://github.com/Barokai/open-scad-models/blob/main/.claude/skills/interactive-3d-guide/SKILL.md).
 
 **Contents**
 
