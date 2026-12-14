@@ -3,6 +3,8 @@
 *.off
 *.amf
 *.3mf
+# ...except the Bambu Studio projects in 3mf/, which are committed
+!/3mf/**
 *.csg
 *.echo
 

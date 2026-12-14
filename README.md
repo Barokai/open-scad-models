@@ -159,6 +159,8 @@ Holds a desktop PC (210 × 470 × 450 mm, 12–15 kg) to the left of the right l
 
 Keep the print orientation of the exported parts, so that the load runs along the layers: arms flat, caps on their side, the top bracket upside down with its ledge on the bed, the counter-clamp on its bottom face. The arms are 290 mm long and need a bed of at least 240 × 240 mm; turn them about 45° to lie diagonally, one arm per plate.
 
+**Bambu Studio project:** [`3mf/flexispot-pc-holder.3mf`](3mf/flexispot-pc-holder.3mf) has all six parts in print orientation on five plates (top bracket, counter-clamp, rear arm, front arm, both caps) with the settings above and 50 % infill. It is set up for a Bambu Lab X2D with a 0.4 mm nozzle and Bambu PETG Basic; for another printer, pick yours in the **Prepare** tab and keep the changed process settings when Bambu Studio asks.
+
 `view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot: without the rubber pads, the lower end of its screw side should be about flush with the underside of the foot.
 
 **Mounting:**
@@ -202,6 +204,8 @@ Hangs the subwoofer of a Logitech Z533 (265 × 255 × 195 mm, 4 kg) under the re
 | Enable support | off | Process → Support |
 
 Keep the print orientation of the exported parts: the hanger flat on its deck with the fixed jaw standing up, the loose jaw flat on the face that touches the web, nut pockets up (press the nuts in after printing). The safety tunnel's roof prints as a short bridge with the default bridge settings. Both parts fit on one plate; on a smooth PEI plate, put glue stick under the deck so the PETG does not stick too hard. `view = "print"` shows both parts (221 × 207 mm); `"hanger"` or `"jaw"` exports one part.
+
+**Bambu Studio project:** [`3mf/flexispot-subwoofer-holder.3mf`](3mf/flexispot-subwoofer-holder.3mf) has the hanger and the loose jaw in print orientation, one per plate, with the PC holder's settings (50 % infill). It is set up for a Bambu Lab X2D with a 0.4 mm nozzle and Bambu PETG Basic; for another printer, pick yours in the **Prepare** tab and keep the changed process settings when Bambu Studio asks. Not test-printed yet.
 
 **Mounting:**
 
