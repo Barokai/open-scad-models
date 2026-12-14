@@ -4,7 +4,7 @@ Guidance for AI agents (and humans) working in this repository. This file is the
 
 ## What this repo is
 
-Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad` file per part or enclosure in the repo root, shared modules in `lib/enclosure-parts.scad`, preview renders in `images/`, interactive 3D guides in `docs/`. Public repo, no build system, no dependencies. The only CI is the GitHub Pages build.
+Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad` file per part or enclosure in the repo root, shared modules in `lib/enclosure-parts.scad`, preview renders in `images/`, interactive 3D guides in `docs/`, Bambu Studio projects in `3mf/`, helper scripts in `tools/`. Public repo, no build system, no dependencies. The only CI is the GitHub Pages build.
 
 ## Layout and conventions
 
@@ -17,6 +17,7 @@ Parametric 3D-printable models in [OpenSCAD](https://openscad.org/): one `.scad`
 ## Generated files
 
 - `*.stl`, `*.3mf` and similar exports are gitignored; do not commit them. Local `stl/` folders are the author's export output.
+- Exception: every file in `3mf/` is committed. It holds the author's Bambu Studio projects, one per model, with the parts laid out on plates and the print settings from the README. Link each one from its README section. Bambu Studio stores the signed-in account in the file; run `python tools/clean_3mf.py 3mf/*.3mf` before committing to blank it (`--check` only reports). When a model's parts change, say in the PR that its 3MF is out of date until the author exports it again.
 - `images/*.png` are committed preview renders referenced from `README.md`. Re-render them when a model's look changes.
 - `docs/*.html` are committed interactive 3D guides linked from `README.md`. They hold a snapshot of the part geometry and hand-written sizes, so update them when the model or its default parameters change. The skill `.claude/skills/interactive-3d-guide` describes how they are built and has the scripts: `build_guide.py` rebuilds a guide's part geometry from the model, `shot.py` takes screenshots of its views.
 
