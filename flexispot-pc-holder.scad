@@ -20,7 +20,7 @@
 // Values marked PLACEHOLDER are estimated from photos. Check them first.
 
 /* [View] */
-view = "print"; // [print, assembly, arm_rear, arm_front, cap_rear, cap_front, bracket, counter_clamp]
+view = "print"; // [print, assembly, arm_rear, arm_front, cap_rear, cap_front, bracket, counter_clamp, nut_test]
 // Show desk leg, casters, PC and strap in the assembly view
 show_ghosts = true;
 
@@ -37,7 +37,7 @@ foot_front = 376;   // PLACEHOLDER: foot length in front of the column
 foot_rear_at = [66, 108];   // clamp position behind the column
 foot_rear_t = [25, 22];     // PLACEHOLDER: foot thickness there
 foot_front_at = [212, 254]; // clamp position in front of the column
-foot_front_t = [19.5, 18];  // PLACEHOLDER: foot thickness there
+foot_front_t = [20.5, 18.2];  // measured on the mounted desk: 20.5 at 212 mm, 17.5 at 267 mm
 // The underside is not flat: the middle sits higher than the two long edges.
 // Foot thickness and foot_z are measured at the edges.
 foot_recess = 5;    // how much higher the flat middle of the underside is
@@ -64,6 +64,8 @@ cap_t = 6;          // cap top and wall-side leg
 cap_leg = 16;       // cap leg on the PC side, holds the screws
 cap_relief = 4;     // taper inside the cap leg, so the cap can be hooked on and swung down
 cap_hook = 8;       // how far the cap grips below the foot on the wall side
+hook_play = 2;      // extra room above the hook, so the cap goes on even if the foot is thicker than set;
+                    // the screws clamp the foot, the hook only keeps the cap from swinging up
 foot_fit = 0.75;    // clearance per side between cap and foot
 pad = 1;            // rubber pad above and below the foot
 clamp_play = 2;     // gap between cap and arm, so the screws clamp the foot
@@ -81,7 +83,7 @@ felt = 2;           // felt pad between bracket and PC
 strap_w = 25;
 strap_t = 3;
 screw_d = 5.5;
-nut_af = 8.3;
+nut_af = 8.1;       // nut pockets across flats; M5 nuts are 8.0, so they press in and do not fall out
 nut_h = 5;
 
 $fn = 48;
@@ -236,10 +238,12 @@ module cap(rear) {
                 // PC-side leg, top and wall-side leg
                 translate([0, arm_top + clamp_play]) rrect(leg_out, 0, xw + cap_t, top - arm_top - clamp_play, 3);
                 // hook below the foot
-                rrect(xw - cap_hook, foot_z - pad - cap_t, xw + cap_t, top, 3);
+                rrect(xw - cap_hook, foot_z - pad - hook_play - cap_t, xw + cap_t, top, 3);
             }
             translate([leg_in, foot_z - pad]) square([2 * xw - cap_hook, 4]);
             translate([leg_in, arm_top]) square([2 * xw - cap_hook - 0.01, clamp_play + 0.01]);
+            // room above the hook
+            translate([xw - cap_hook - 1, foot_z - pad - hook_play]) square([cap_hook + 1, hook_play + 0.01]);
         }
         // foot, with its slope
         translate([leg_in, 0, 0]) rotate([90, 0, 90]) linear_extrude(2 * xw) polygon([
@@ -407,6 +411,21 @@ module print_cap(rear) { translate([-leg_out, 0, grip(rear)[1]]) rotate([rear ? 
 module print_bracket() { translate([-pc_right + ledge_l, 0, bracket_top]) rotate([180, 0, 0]) bracket(); }
 module print_counter() { translate([0, 0, -clamp_z]) counter_clamp(); }
 
+// Test piece for the nut pockets: pockets 0.1 mm smaller than nut_af, nut_af and 0.1 mm larger,
+// marked with 1, 2 and 3 notches. Print it like the arms (pockets on the bed) and pick the one that holds.
+module nut_test() {
+    sizes = [nut_af - 0.1, nut_af, nut_af + 0.1];
+    difference() {
+        cube([16 * len(sizes) + 6, 20, 10]);
+        for (i = [0 : len(sizes) - 1]) translate([11 + 16 * i, 10, 0]) {
+            translate([0, 0, -1]) cylinder(d = screw_d, h = 12);
+            translate([0, 0, -1]) cylinder(d = sizes[i] / cos(30), h = nut_h + 2, $fn = 6);
+            for (k = [0 : i]) translate([(k - i / 2) * 3 - 0.75, 8.5, 9]) cube([1.5, 2, 2]);
+        }
+    }
+    echo(str("Nut test pockets: ", sizes, " mm across flats, marked with 1, 2, 3 notches"));
+}
+
 module print_layout() {
     translate([0, 70, 0]) print_arm(true);
     translate([0, 80, 0]) print_arm(false);
@@ -423,4 +442,5 @@ else if (view == "cap_rear") print_cap(true);
 else if (view == "cap_front") print_cap(false);
 else if (view == "bracket") print_bracket();
 else if (view == "counter_clamp") print_counter();
+else if (view == "nut_test") nut_test();
 else print_layout();
