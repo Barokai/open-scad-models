@@ -149,7 +149,7 @@ def read_stl(path):
 def encode(verts):
     """Indexed mesh in 1/SCALE mm. OpenSCAD writes the triangles in a different order on
     each run, so they are sorted (each one rotated to start at its smallest vertex, which
-    keeps the winding) to make the output depend only on the geometry."""
+    keeps the winding). See same_shape() for the triangulation."""
     q = [tuple(round(c * SCALE) for c in v) for v in verts]
     tris = []
     for i in range(0, len(q), 3):
@@ -162,6 +162,28 @@ def encode(verts):
     for v in (v for t in sorted(tris) for v in t):
         order.append(index.setdefault(v, len(index)))
     return {"v": [c for v in index for c in v], "i": order}
+
+
+def same_shape(a, b):
+    """True if two encoded parts have the same vertices, triangle count and volume.
+    OpenSCAD can split a flat face into different triangles from one run to the next,
+    so an unchanged part is not always encoded the same way."""
+    if a is None or len(a["i"]) != len(b["i"]):
+        return False
+    va = sorted(zip(*[iter(a["v"])] * 3))
+    vb = sorted(zip(*[iter(b["v"])] * 3))
+    if va != vb:
+        return False
+
+    def volume(p):
+        v = list(zip(*[iter(p["v"])] * 3))
+        s = 0
+        for i in range(0, len(p["i"]), 3):
+            (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = (v[k] for k in p["i"][i:i + 3])
+            s += x0 * (y1 * z2 - z1 * y2) - y0 * (x1 * z2 - z1 * x2) + z0 * (x1 * y2 - y1 * x2)
+        return s
+
+    return volume(a) == volume(b)
 
 
 def render(openscad, models, defines, name, stmt, workdir):
@@ -207,13 +229,16 @@ def main():
     if not a.keep_stl:
         shutil.rmtree(workdir, ignore_errors=True)
 
+    old = json.loads(PARTS_RE.search(text).group(0)[len("const PARTS="):-1])
     out = {}
     print(f"{'part':<16}{'triangles':>10}   bounding box (mm)")
     for name, _, _ in parts:
         v = results[name]
-        out[name] = encode(v)
+        new = encode(v)
+        same = same_shape(old.get(name), new)
+        out[name] = old[name] if same else new  # keep the stored mesh if only the triangulation differs
         box = " ".join(f"{min(p[k] for p in v):.1f}..{max(p[k] for p in v):.1f}" for k in range(3))
-        print(f"{name:<16}{len(v) // 3:>10}   {box}")
+        print(f"{name:<16}{len(v) // 3:>10}   {box}{'' if same else '   changed'}")
     line = "const PARTS=" + json.dumps(out, separators=(",", ":")) + ";"
     new = PARTS_RE.sub(lambda _: line, text)
     print(f"PARTS: {len(line) / 1024:.0f} KiB, page: {len(new.encode('utf-8')) / 1024:.0f} KiB")

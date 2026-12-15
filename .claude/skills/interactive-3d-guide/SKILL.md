@@ -57,7 +57,7 @@ How it works:
 
 ## Updating after a model change
 
-1. Run `build_guide.py` on the page. The output depends only on the geometry (triangles are sorted, because OpenSCAD writes them in a different order on every run), so an unchanged model gives no diff and `--check` reports whether a page is up to date.
+1. Run `build_guide.py` on the page. It marks the parts whose shape changed. OpenSCAD writes the triangles in a different order on every run and sometimes splits a flat face differently, so the script sorts the triangles and keeps a part's stored mesh when its vertices and volume are unchanged. An unchanged model therefore gives no diff, and `--check` reports whether a page is up to date.
 2. Fix what is hand-written: label points, captions and tables with sizes, hand-built objects in `extra()`, camera targets if parts moved.
 3. Screenshot the affected views and look at them.
 
