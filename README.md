@@ -223,6 +223,11 @@ Keep the print orientation of the exported parts: the hanger flat on its deck wi
 7. Hold the subwoofer up against the deck, fabric front to the left and jacks to the middle of the desk, and rest it on a box so its top presses against the felt. Run the back strap down the jack side, under the subwoofer and up the front; thread the front strap through both rings, back over the first and through the second, pull the tail up hard and press it on.
 8. Push down on the front edge of the subwoofer: the deck must stay level. Lower and raise the desk once and check the cables.
 
+**Possible changes** (not done yet):
+
+- **Subwoofer upside down**, feet up and fabric front still to the left. The driver would then face the open back of the desk instead of the column, and the jack panel would move to the front end, next to the column, where the cables can run down the leg. Same hanger and straps; the feet must stay clear of the deck in the middle of the bottom.
+- **Hook on the loose jaw**, so it grips the bracket's flat strip from below and above: up the inside of the web, along the underside of the strip, round its free edge and about 20 mm back over its top, into the gap of a few millimetres between the strip and the desktop. The jaw could then not slide down even if the bolts loosened, and it is the small part, quick to reprint. Needs measuring first: the height of that gap and the width of the strip where the jaws sit, and whether screws of the bracket lie within the jaws' 55 mm length.
+
 ## Usage
 
 1. Install [OpenSCAD](https://openscad.org/downloads.html), or use the [OpenSCAD2 online editor](https://ochafik.com/openscad2) to run these files directly in the browser without installing anything.
