@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470" role="img" aria-labelledby="t d">
+<title id="t">Subwoofer under the left desk leg, seen from above</title>
+<desc id="d">Seen from above through the desktop: the column of the left leg at the front, the hanger plate over the middle of the subwoofer. The fabric front faces the left edge of the desk, the jacks face the middle of the desk and the driver on the side fires to the front, towards the column. The strap hooks round a bar at each end of the plate.</desc>
+<style>.bg{fill:#f6f3ee}.t{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1b1917}.ts{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5b554d}.box{fill:#e2ddd4;stroke:#8a8278;stroke-width:.75}.ink{fill:#2c2a27}.inks{stroke:#2c2a27}.lead{stroke:#8a8278;stroke-width:.75;stroke-dasharray:4 3;fill:none}.guide{stroke:#8a8278;stroke-width:.75;stroke-dasharray:4 4;fill:none}.pr{fill:#f3b98c;stroke:#c24a00;stroke-width:.75}.prs{stroke:#c24a00}.sa{stroke:#b8141c}.sb{stroke:#7a3fc4}.ar{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}@media (prefers-color-scheme:dark){.bg{fill:#272421}.t{fill:#f1ece4}.ts{fill:#b5ada2}.box{fill:#3a3632}.ink{fill:#e0dad0}.inks{stroke:#e0dad0}.pr{fill:#6b3410;stroke:#ff8a3c}.prs{stroke:#ff8a3c}.sa{stroke:#ff5b5b}.sb{stroke:#b98cff}}</style>
+<rect class="bg" width="680" height="470" rx="8"/>
+<line class="guide" x1="120" y1="40" x2="120" y2="430"/>
+<line class="guide" x1="120" y1="60" x2="420" y2="60"/>
+<rect class="box" x="150" y="63" width="195" height="255" rx="3"/>
+<line class="inks" x1="149" y1="63" x2="149" y2="318" stroke-width="4" stroke-dasharray="2 3"/>
+<rect class="ink" x="345" y="67" width="6" height="62" opacity=".7"/>
+<g class="inks" stroke-width="2"><line x1="351" y1="80" x2="395" y2="80"/><line x1="351" y1="98" x2="395" y2="98"/><line x1="351" y1="116" x2="395" y2="116"/></g>
+<line class="sa ar" x1="290" y1="318" x2="290" y2="338"/><path class="sa ar" d="M284 332 L290 340 L296 332"/>
+<path class="pr" d="M150 116 H345 V163 H358 V218 H345 V260 H150 V218 H137 V163 H150 Z" stroke-width="1.5"/>
+<rect class="sa" x="137.5" y="171" width="12" height="38" fill="none" stroke-width="2"/>
+<rect class="sb" x="345.5" y="171" width="12" height="38" fill="none" stroke-width="2"/>
+<line class="inks" x1="200" y1="150" x2="200" y2="335" stroke-width="3"/>
+<rect class="box" x="165" y="345" width="70" height="70" rx="3"/>
+<text class="ts" x="24" y="186">Fabric front</text><text class="ts" x="24" y="202">(mesh)</text>
+<line class="lead" x1="98" y1="196" x2="145" y2="196"/>
+<text class="ts" x="124" y="34">Left edge of desk</text>
+<line class="lead" x1="420" y1="60" x2="436" y2="60"/><text class="ts" x="440" y="64">Back edge of desk</text>
+<line class="lead" x1="298" y1="330" x2="436" y2="340"/><text class="ts" x="440" y="336">Driver fires to the front,</text><text class="ts" x="440" y="352">towards the column</text>
+<line class="lead" x1="345" y1="140" x2="436" y2="148"/><text class="ts" x="440" y="152">Hanger plate (printed)</text>
+<line class="lead" x1="358" y1="190" x2="436" y2="190"/><text class="ts" x="440" y="186">Straps hook round the</text><text class="ts" x="440" y="202">bar at each end</text>
+<line class="lead" x1="200" y1="240" x2="436" y2="240"/><text class="ts" x="440" y="244">L bracket (jaws here)</text>
+<line class="lead" x1="395" y1="98" x2="436" y2="98"/><text class="ts" x="440" y="94">Jacks, near the back end,</text><text class="ts" x="440" y="110">face the middle of the desk</text>
+<line class="lead" x1="235" y1="395" x2="436" y2="395"/><text class="ts" x="440" y="399">Column of the left leg</text>
+<text class="ts" x="200" y="450" text-anchor="middle">Front of the desk (where you sit)</text>
+</svg>

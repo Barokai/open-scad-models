@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="t d">
+<title id="t">Threading the front strap through the two rings, seen from the side</title>
+<desc id="d">Two rings seen edge on. The back strap's end wraps round the straight bars of both rings and is stuck to itself. The front strap comes from above, goes through both rings, turns back over ring 1, goes through ring 2 only and is pulled tight.</desc>
+<style>.bg{fill:#f6f3ee}.t{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1b1917}.ts{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5b554d}.box{fill:#e2ddd4;stroke:#8a8278;stroke-width:.75}.ink{fill:#2c2a27}.inks{stroke:#2c2a27}.lead{stroke:#8a8278;stroke-width:.75;stroke-dasharray:4 3;fill:none}.guide{stroke:#8a8278;stroke-width:.75;stroke-dasharray:4 4;fill:none}.pr{fill:#f3b98c;stroke:#c24a00;stroke-width:.75}.prs{stroke:#c24a00}.sa{stroke:#b8141c}.sb{stroke:#7a3fc4}.ar{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}@media (prefers-color-scheme:dark){.bg{fill:#272421}.t{fill:#f1ece4}.ts{fill:#b5ada2}.box{fill:#3a3632}.ink{fill:#e0dad0}.inks{stroke:#e0dad0}.pr{fill:#6b3410;stroke:#ff8a3c}.prs{stroke:#ff8a3c}.sa{stroke:#ff5b5b}.sb{stroke:#b98cff}}</style>
+<rect class="bg" width="680" height="400" rx="8"/>
+<path class="sb" d="M60 322 L300 322 C 318 322, 322 286, 300 286 L130 286" fill="none" stroke-width="6" stroke-linejoin="round"/>
+<path class="sa" d="M600 262 L240 262 C 196 262, 196 165, 250 165 L322 165 C 335 165, 330 205, 342 216 C 350 222, 356 224, 368 224 L590 224" fill="none" stroke-width="6" stroke-linejoin="round"/>
+<line class="sa ar" x1="590" y1="224" x2="630" y2="224"/><path class="sa ar" d="M624 218 L632 224 L624 230"/>
+<g class="inks" stroke-width="4" stroke-linecap="round"><line x1="280" y1="300" x2="320" y2="180"/><line x1="305" y1="300" x2="345" y2="180"/></g>
+<text class="ts" x="236" y="219">Ring 1</text>
+<line class="lead" x1="347" y1="176" x2="360" y2="150"/><text class="ts" x="364" y="148">Ring 2</text>
+<text class="ts" x="420" y="290">1. Front strap (red) comes</text><text class="ts" x="420" y="306">down from the hanger</text>
+<text class="ts" x="420" y="196">3. Pull to tighten, then press</text><text class="ts" x="420" y="212">the tail back onto the strap</text>
+<line class="lead" x1="204" y1="200" x2="150" y2="150"/>
+<text class="ts" x="40" y="106">2. Through both rings,</text><text class="ts" x="40" y="122">back over ring 1,</text><text class="ts" x="40" y="138">through ring 2 only</text>
+<line class="lead" x1="160" y1="326" x2="160" y2="352"/>
+<text class="ts" x="40" y="368">Back strap (purple): its end wraps round the straight</text><text class="ts" x="40" y="384">bars of both rings and is stuck to itself</text>
+</svg>
