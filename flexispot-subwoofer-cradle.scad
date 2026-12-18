@@ -31,7 +31,7 @@
 // Coordinates (mm): origin on the floor below the centre of the left column, X to the
 // right, Y to the back, Z up. The subwoofer's fabric front faces left (-X, the left
 // edge of the desk), its jacks face right (+X, the middle of the desk) and its driver
-// on the side faces the back (+Y).
+// on the side faces the front (-Y, towards the column).
 //
 // Values marked PLACEHOLDER are estimated from photos. Check them first.
 
@@ -233,13 +233,13 @@ module subwoofer() {
         color("#2b2b2b") cube([sub_d, sub_w, sub_h]);
         // fabric front on the left (-X)
         color("#3c3c3c") translate([-0.8, 4, 4]) cube([1, sub_w - 8, sub_h - 8]);
-        // driver on the side towards the back (+Y), golden ring
-        translate([sub_d / 2, sub_w, sub_h / 2]) rotate([-90, 0, 0]) {
+        // driver on the side towards the front (-Y, the column), golden ring
+        translate([sub_d / 2, 0, sub_h / 2]) rotate([90, 0, 0]) {
             color("#c9a227") difference() { cylinder(d = 175, h = 1.5, $fn = 64); translate([0, 0, -1]) cylinder(d = 150, h = 4, $fn = 64); }
             color("#555") cylinder(d = 133, h = 0.8, $fn = 64);
         }
-        // jack panel on the back (+X), near the front end; the plugs need about 50 mm
-        color("#888") translate([sub_d, 20, sub_h * 0.25]) cube([1, 60, 130]);
+        // jack panel on the back (+X), near the rear end; the plugs need about 50 mm
+        color("#888") translate([sub_d, sub_w - 80, sub_h * 0.25]) cube([1, 60, 130]);
     }
 }
 
