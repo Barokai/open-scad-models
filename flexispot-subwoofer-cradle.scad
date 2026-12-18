@@ -264,9 +264,9 @@ module jaw_hook_local() {
             translate([lj_x0 - 1, y, zb]) rotate([0, 90, 0]) cylinder(d = bolt_d, h = jaw_t + 2);
             translate([lj_x1 - nut_h, y, zb]) rotate([0, 90, 0]) rotate([0, 0, 30]) cylinder(d = nut_af / cos(30), h = nut_h + 1, $fn = 6);
         }
-        // chamfer for the bend of the L bracket
+        // chamfer for the bend of the L bracket (the triangle reaches past the corner, so no skin is left)
         translate([lj_x0, clamp_y[0] - 1, top]) rotate([-90, 0, 0])
-            linear_extrude(clamp_l + 2) polygon([[-0.01, 0.01], [4, 0.01], [-0.01, 4]]);
+            linear_extrude(clamp_l + 2) polygon([[-1, -1], [5, -1], [-1, 5]]);
     }
 }
 
