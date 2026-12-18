@@ -92,12 +92,14 @@ strap_t = 3;
 safety_w = 20;          // width of the safety strap
 safety_t = 2;           // its thickness; it has to fit between the bracket and the desktop
 // Hook jaw (second version of the loose jaw)
-strip_gap = 2.5;        // gap between the bracket's flat strip and the desktop (measured)
+strip_gap = 3.5;        // gap between the bracket's flat strip and the desktop (fit test: the lip
+                        // for 2.5 had 1 mm more room above it)
 lip_l = 20;             // the hook reaches this far back over the top of the strip, from its free edge
 hook_t = 4;             // thickness of the hook round the strip's edge
 arm_t = 4;              // thickness of the hook below the strip
 hook_c = 0.4;           // clearance above and below the strip
-hook_cx = 2;            // clearance at the strip's free edge, so the jaw reaches the web first
+hook_cx = 1;            // clearance at the strip's free edge, so the jaw reaches the web first
+                        // (fit test: 2 left 1 mm too much)
 bolt_d = 5.5;
 bolt_l = 25;
 nut_af = 8.3;
