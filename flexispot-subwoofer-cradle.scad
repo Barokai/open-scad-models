@@ -65,7 +65,8 @@ wing_ref = 90;          // the web's depth below the desktop was measured this f
 wing_ref_d = 40;        // ... and is this deep there
 wing_slope = 0.15;      // PLACEHOLDER: how much the web's lower edge rises per mm towards the tip
 web_x = 0;              // PLACEHOLDER: the web (the outer edge of the L), left/right of the column centre
-flange_w = 30;          // width of the flat strip under the desktop (measured); it points inwards (+X) from the web
+flange_w = 32;          // width of the flat strip under the desktop; it points inwards (+X) from the web
+                        // (measured about 30; the second fit test of the hook jaw needed 2 mm more)
 
 /* [Subwoofer] */
 sub_w = 255;            // width from side to side (driver on one side), here front to back along the desk
@@ -98,8 +99,9 @@ lip_l = 20;             // the hook reaches this far back over the top of the st
 hook_t = 4;             // thickness of the hook round the strip's edge
 arm_t = 4;              // thickness of the hook below the strip
 hook_c = 0.4;           // clearance above and below the strip
-hook_cx = 1;            // clearance at the strip's free edge, so the jaw reaches the web first
-                        // (fit test: 2 left 1 mm too much)
+hook_cx = 1;            // clearance at the strip's free edge
+arm_up = 1;             // the part below the strip sits this much higher than hook_c alone gives
+                        // (fit test 2: 1 mm of room below the strip)
 bolt_d = 5.5;
 bolt_l = 25;
 nut_af = 8.3;
@@ -131,6 +133,7 @@ clamp_l = clamp_y[1] - clamp_y[0];
 
 // Hook jaw (heights below the desktop underside)
 strip_bot_dn = strip_gap + wing_t;                  // underside of the flat strip
+arm_top_dn = strip_bot_dn + hook_c - arm_up;        // top of the hook jaw's part below the strip
 edge_x = web_x - wing_t / 2 + flange_w;             // free edge of the flat strip
 post_x0 = edge_x + hook_cx;
 post_x1 = post_x0 + hook_t;
@@ -252,7 +255,7 @@ module jaw_local() {
 // Hook jaw in local coordinates as the hanger: the loose jaw with a hook over the flat strip.
 function zloc(dn) = deck_bot_dn - dn;               // local height of a point dn below the desktop
 module jaw_hook_local() {
-    top = zloc(strip_bot_dn + hook_c);
+    top = zloc(arm_top_dn);
     arm0 = top - arm_t;
     zb = deck_bot_dn - bolt_dn;
     difference() {
@@ -400,7 +403,7 @@ module print_jaw_hook() { translate([-lj_x0, -deck_t - 0.5, clamp_y[1]]) rotate(
 
 // Fit test: a 10 mm slice of the hook jaw's top, between the bolts, printed like the jaw
 module hook_test() {
-    z0 = zloc(strip_bot_dn + hook_c) - arm_t - 10;
+    z0 = zloc(arm_top_dn) - arm_t - 10;
     y0 = clamp_y[0] + 20;
     translate([-lj_x0, -z0, y0 + 10]) rotate([-90, 0, 0]) intersection() {
         jaw_hook_local();
