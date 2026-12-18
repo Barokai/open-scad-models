@@ -102,6 +102,7 @@ hook_c = 0.4;           // clearance above and below the strip
 hook_cx = 1;            // clearance at the strip's free edge
 arm_up = 1;             // the part below the strip sits this much higher than hook_c alone gives
                         // (fit test 2: 1 mm of room below the strip)
+                        // Fit test 3 with these values fits, with room for the rubber on the face.
 bolt_d = 5.5;
 bolt_l = 25;
 nut_af = 8.3;
