@@ -23,7 +23,11 @@
 // for the right leg, where the flat strip points the other way; that is why the
 // tunnel sits on the outside of the web and the safety strap runs across.)
 //
-// Parts: hanger (deck with the fixed jaw), loose jaw.
+// Parts: hanger (deck with the fixed jaw), loose jaw. Second version of the loose jaw
+// (jaw_hook): the same jaw with a hook that reaches up the inside of the web, along the
+// underside of the flat strip, round its free edge and back over its top, into the gap
+// between the strip and the desktop. It holds even if the bolts loosen. hook_test is a
+// 10 mm slice of its top for a fit test.
 // Hardware: 2 x M5x25 bolts, 2 x M5 nuts, 2 washers, two Velcro straps up to 38 mm
 // wide and two rings (the lengths are echoed when rendering), a short Velcro strap for the safety loop
 // (20 mm wide, at most 2 mm thick, about 30 cm), 1 mm solid rubber, 2 mm felt.
@@ -36,7 +40,9 @@
 // Values marked PLACEHOLDER are estimated from photos. Check them first.
 
 /* [View] */
-view = "print"; // [print, assembly, hanger, jaw]
+view = "print"; // [print, assembly, hanger, jaw, jaw_hook, hook_test]
+// Loose jaw in the assembly view: plain (as mounted) or with a hook over the bracket's flat strip
+jaw_style = "plain"; // [plain, hook]
 // Desktop surface above the floor in the assembly view: 710 sitting, 1080 standing
 desk_top = 710;
 // Show desk leg, desktop, rail, subwoofer and straps in the assembly view
@@ -59,7 +65,7 @@ wing_ref = 90;          // the web's depth below the desktop was measured this f
 wing_ref_d = 40;        // ... and is this deep there
 wing_slope = 0.15;      // PLACEHOLDER: how much the web's lower edge rises per mm towards the tip
 web_x = 0;              // PLACEHOLDER: the web (the outer edge of the L), left/right of the column centre
-flange_w = 30;          // PLACEHOLDER: width of the flat strip against the desktop; it points inwards (+X) from the web
+flange_w = 30;          // width of the flat strip under the desktop (measured); it points inwards (+X) from the web
 
 /* [Subwoofer] */
 sub_w = 255;            // width from side to side (driver on one side), here front to back along the desk
@@ -85,6 +91,13 @@ strap_t = 3;
 // clamp ever slips.
 safety_w = 20;          // width of the safety strap
 safety_t = 2;           // its thickness; it has to fit between the bracket and the desktop
+// Hook jaw (second version of the loose jaw)
+strip_gap = 2.5;        // gap between the bracket's flat strip and the desktop (measured)
+lip_l = 20;             // the hook reaches this far back over the top of the strip, from its free edge
+hook_t = 4;             // thickness of the hook round the strip's edge
+arm_t = 4;              // thickness of the hook below the strip
+hook_c = 0.4;           // clearance above and below the strip
+hook_cx = 2;            // clearance at the strip's free edge, so the jaw reaches the web first
 bolt_d = 5.5;
 bolt_l = 25;
 nut_af = 8.3;
@@ -113,6 +126,13 @@ fj_x0 = fj_x1 - jaw_t;
 lj_x0 = web_x + wing_t / 2 + rubber;                // loose jaw, face towards the web
 lj_x1 = lj_x0 + jaw_t;
 clamp_l = clamp_y[1] - clamp_y[0];
+
+// Hook jaw (heights below the desktop underside)
+strip_bot_dn = strip_gap + wing_t;                  // underside of the flat strip
+edge_x = web_x - wing_t / 2 + flange_w;             // free edge of the flat strip
+post_x0 = edge_x + hook_cx;
+post_x1 = post_x0 + hook_t;
+lip_th = strip_gap - 2 * hook_c;
 
 // Heights below the desktop underside (positive = further down)
 edge_max = web_depth(clamp_y[0]);                   // deepest point of the web within the jaws
@@ -147,6 +167,7 @@ front_len = hook + drop - ring_z + 150;
 echo(str("Straps: ", strap_w, " mm wide at most, about ", ceil(back_len / 50) * 5, " cm (back, with the rings) and ", ceil(front_len / 50) * 5, " cm (front)"));
 echo(str("Subwoofer: ", desk_under - sub_top_dn - sub_h, " to ", desk_under - sub_top_dn, " mm above the floor at a desktop height of ", desk_top, " mm"));
 echo(str("Web depth at the jaws: ", web_depth(clamp_y[0]), " mm at the front, ", web_depth(clamp_y[1]), " mm at the rear; the jaws grip ", web_depth(clamp_y[0]) - jaw_clear, " to ", web_depth(clamp_y[1]) - jaw_clear, " mm of it"));
+echo(str("Hook jaw: lip ", lip_th, " mm thick, ", lip_l, " mm over the strip; part ", post_x1 - lj_x0, " x ", clamp_l, " mm"));
 echo(str("Safety strap: ", safety_w, " mm wide, at most ", safety_t, " mm thick, about ", ceil(safety_len / 50) * 5, " cm long"));
 
 assert(sub_y0 >= col_back + 10, "The subwoofer hits the column; move it back (sub_y0).");
@@ -159,6 +180,9 @@ assert(fj_x0 - 3 >= sub_x0 && lj_x1 <= sub_x1, "The jaws do not fit on the deck;
 assert(safety_y + safety_w / 2 + 3 <= wing_tip - 5, "The safety strap is too close to the tip of the L bracket; move clamp_y forward.");
 assert(safety_y + safety_w / 2 + tun_wall + 1 <= deck_y[1], "The safety tunnel must lie within the deck; check deck_y.");
 assert(tun_x[0] - 1 >= sub_x0 && tun_x[1] + 1 <= sub_x1, "The safety tunnel does not fit on the deck; check web_x.");
+assert(lip_th >= 1.5, "The gap above the flat strip is too small for the hook's lip (strip_gap).");
+assert(edge_x - lip_l >= web_x + wing_t / 2 + 4, "The hook's lip reaches the bend of the L bracket; shorten lip_l.");
+assert(safety_y - safety_w / 2 >= clamp_y[1] + 2, "The safety strap runs where the hook's lip lies.");
 assert(bolt_l >= 2 * jaw_t + gap && bolt_l <= 2 * jaw_t + gap + 4, "The bolt length does not fit the jaws (bolt_l).");
 
 // ---------------------------------------------------------------------------
@@ -223,6 +247,29 @@ module jaw_local() {
     }
 }
 
+// Hook jaw in local coordinates as the hanger: the loose jaw with a hook over the flat strip.
+function zloc(dn) = deck_bot_dn - dn;               // local height of a point dn below the desktop
+module jaw_hook_local() {
+    top = zloc(strip_bot_dn + hook_c);
+    arm0 = top - arm_t;
+    zb = deck_bot_dn - bolt_dn;
+    difference() {
+        translate([0, clamp_y[1], 0]) rotate([90, 0, 0]) linear_extrude(clamp_l) union() {
+            translate([lj_x0, deck_t + 0.5]) square([jaw_t, top - deck_t - 0.5]);   // jaw
+            translate([lj_x0, arm0]) square([post_x1 - lj_x0, arm_t]);               // below the strip
+            translate([post_x0, arm0]) square([hook_t, zloc(hook_c) - arm0]);         // round the edge
+            translate([edge_x - lip_l, zloc(strip_gap - hook_c)]) square([post_x1 - edge_x + lip_l, lip_th]); // over the strip
+        }
+        for (y = [clamp_y[0] + bolt_in, clamp_y[1] - bolt_in]) {
+            translate([lj_x0 - 1, y, zb]) rotate([0, 90, 0]) cylinder(d = bolt_d, h = jaw_t + 2);
+            translate([lj_x1 - nut_h, y, zb]) rotate([0, 90, 0]) rotate([0, 0, 30]) cylinder(d = nut_af / cos(30), h = nut_h + 1, $fn = 6);
+        }
+        // chamfer for the bend of the L bracket
+        translate([lj_x0, clamp_y[0] - 1, top]) rotate([-90, 0, 0])
+            linear_extrude(clamp_l + 2) polygon([[-0.01, 0.01], [4, 0.01], [-0.01, 4]]);
+    }
+}
+
 module place() { translate([0, 0, desk_under - deck_bot_dn]) children(); }
 
 // ---------------------------------------------------------------------------
@@ -249,9 +296,9 @@ module desk() {
         // top rail of the leg
         translate([-rail_w / 2, rail_front, rail_bot]) cube([rail_w, wing_root - rail_front, rail_h]);
         // L bracket: flat strip against the desktop (inwards, +X) and the sloped web
-        translate([web_x - wing_t / 2, wing_root, desk_under - wing_t]) cube([flange_w, wing_l, wing_t]);
+        translate([web_x - wing_t / 2, wing_root, desk_under - strip_gap - wing_t]) cube([flange_w, wing_l, wing_t]);
         translate([web_x - wing_t / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(wing_t)
-            polygon([[wing_root, desk_under], [wing_tip, desk_under],
+            polygon([[wing_root, desk_under - strip_gap], [wing_tip, desk_under - strip_gap],
                      [wing_tip, desk_under - web_depth(wing_tip)], [wing_root, desk_under - web_depth(wing_root)]]);
     }
     // moving part of the column up to the rail
@@ -295,7 +342,7 @@ module rings() {
 // desktop to its inner edge, down to the deck and back across it to the tunnel.
 module safety_strap() {
     t = safety_t;
-    zt = desk_under + t / 2;                        // squeezed between the bracket and the desktop
+    zt = desk_under - t / 2 - 0.3;                  // in the gap between the bracket and the desktop
     zb = desk_under - deck_top_dn + t / 2 + 0.5;
     xo = web_x - wing_t / 2 - t / 2 - 6;            // up the outside of the web
     xi = web_x - wing_t / 2 + flange_w + t / 2;     // down the inner edge of the flat strip
@@ -314,7 +361,7 @@ module bolts() {
 module hanger_assembly() {
     place() {
         color("orange") hanger_local();
-        color("darkorange") jaw_local();
+        color("darkorange") if (jaw_style == "hook") jaw_hook_local(); else jaw_local();
     }
     color("silver") bolts();
     // felt under the deck, rubber on the jaws
@@ -346,6 +393,19 @@ use <flexispot-pc-holder.scad>  // desk_leg() and casters() for the ghosts
 module print_hanger() { translate([-arm_x0, -deck_y[0], 0]) hanger_local(); }
 module print_jaw() { translate([deck_t + jaw_h, -clamp_y[0], -lj_x0]) rotate([0, -90, 0]) jaw_local(); }
 
+// Hook jaw standing on its rear end: the hook's profile lies flat, so its layers run along the lip.
+module print_jaw_hook() { translate([-lj_x0, -deck_t - 0.5, clamp_y[1]]) rotate([-90, 0, 0]) jaw_hook_local(); }
+
+// Fit test: a 10 mm slice of the hook jaw's top, between the bolts, printed like the jaw
+module hook_test() {
+    z0 = zloc(strip_bot_dn + hook_c) - arm_t - 10;
+    y0 = clamp_y[0] + 20;
+    translate([-lj_x0, -z0, y0 + 10]) rotate([-90, 0, 0]) intersection() {
+        jaw_hook_local();
+        translate([lj_x0 - 1, y0, z0]) cube([post_x1 - lj_x0 + 2, 10, 100]);
+    }
+}
+
 module print_layout() {
     print_hanger();
     // loose jaw beside the deck, standing on its face towards the web
@@ -355,4 +415,6 @@ module print_layout() {
 if (view == "assembly") hanger_assembly();
 else if (view == "hanger") print_hanger();
 else if (view == "jaw") print_jaw();
+else if (view == "jaw_hook") print_jaw_hook();
+else if (view == "hook_test") hook_test();
 else print_layout();
