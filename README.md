@@ -164,59 +164,16 @@ Keep the print orientation of the exported parts, so that the load runs along th
 
 `view = "print"` shows all parts in print orientation (452 × 235 mm, more than one plate); `"arm_rear"`, `"arm_front"`, `"cap_rear"`, `"cap_front"`, `"bracket"` or `"counter_clamp"` exports one part. Print one cap first and test it on the foot: without the rubber pads, the lower end of its screw side should be about flush with the underside of the foot. The nut pockets are 8.1 mm across flats (`nut_af`), so M5 nuts (8.0 mm) press in and do not fall out while you mount the arms. `view = "nut_test"` is a small test piece with pockets of 8.0, 8.1 and 8.2 mm, marked with 1, 2 and 3 notches; print it like the arms and set `nut_af` to the one that holds the nut firmly.
 
-**Mounting:**
-
-1. Press the nuts into the pockets on the underside of the arms. Hook a cap under the far edge of the foot, swing it down, push the arm under the foot and screw both together. Hold the arm a little low while you push it in, so its raised pad passes under the edge of the foot, then lift it into the recess. Repeat for the other arm.
-2. Load the arms with a test weight of about 20 kg for a day before the PC goes on.
-3. Put the PC on the arms, glass side away from the column.
-4. Thread the strap through the bracket, put the bracket on the column above the PC, lower it until the ledge rests on the PC, and screw on the counter-clamp.
-5. Close the strap around the PC. To take the PC out, open the strap, loosen the screws and push the bracket up.
-
-The two-part column clamp with a Velcro strap is inspired by the [PC holder for FlexiSpot](https://makerworld.com/de/models/2666574-pc-holder-for-flexispot) on MakerWorld.
-
-### `flexispot-subwoofer-cradle.scad`
-
-<img src="images/flexispot-subwoofer-cradle.png" alt="Subwoofer hanging in one strap from a printed hanger clamped to the sloped L bracket behind the right desk leg, next to the PC in its holder" width="800">
-
-Hangs the subwoofer of a Logitech Z533 (265 × 255 × 195 mm, 4 kg) under the rear of the desktop of the same FlexiSpot E7 Flow, behind the right column. It is clamped to the sloped L bracket that continues the leg's top rail towards the back of the desk, so it rises and lowers with the desktop and nothing is drilled. Satellites and control pod on the desk need no extra cable length; only the 3.5 mm cable from the PC needs a loop of about 40 cm for the travel between sitting (71 cm) and standing (108 cm). The driver faces left, into the space behind the PC, and the jacks on the back face right.
-
-- **Hanger:** a 221 × 144 mm deck that lies on the subwoofer's top (through felt), with a fixed jaw standing up from it. The vertical side (web) of the L bracket goes between the fixed jaw and a loose jaw, both lined with rubber, and two M5 bolts below the web's lower edge pull the jaws together. A ledge at the foot of the fixed jaw stops the loose jaw so the two stay parallel. The L's flat strip points inwards and its web is the outer edge; the jaws grip the web 120–175 mm behind the column centre and end 7 mm below the desktop, clear of the flat strip.
-- **Strap (1):** round the middle of the subwoofer: around the bar at one end of the deck, down the side, under the subwoofer, up the other side and around the bar at the other end. The deck covers the middle 144 mm of the subwoofer's top (120–264 mm behind the column centre), which keeps it from tipping forwards or backwards.
-- **Safety loop:** a short Velcro strap (20 mm wide, at most 2 mm thick, about 30 cm) runs through a tunnel on the deck just behind the jaws, up the outside of the web and the inner edge of the flat strip, and between the flat strip and the desktop. It hangs slack and only carries the subwoofer if the clamp ever slips.
-- **Position:** the subwoofer hangs 62–317 mm behind the column centre and 50 mm left to 145 mm right of it, 3 mm inside the rear edge of the desktop. Seen from above, nothing of it overlaps the PC (8 mm gap to the strap) or the PC holder's top bracket (5.5 mm), so the desk can go to its lowest position. At 71 cm it hangs 355–620 mm above the floor, at 108 cm 725–990 mm.
-- Key parameters: `desk_top` (assembly view only), `wing_tip`, `wing_l`, `wing_t`, `wing_ref`, `wing_ref_d`, `wing_slope`, `web_x`, `flange_w`, `desk_t`, `desk_back`, `sub_x0`, `sub_y0`, `clamp_y`, `deck_y`, `jaw_t`, `jaw_clear`, `strap_w`, `safety_w`, `safety_t`
-- Measured: the bracket is an L of about 3 mm sheet, about 165 mm long, its tip about 175 mm behind the column's back face, its web 40 mm deep 90 mm behind the end of the rail; the desktop's rear edge is about 285 mm behind the column's back face. Values marked `PLACEHOLDER` are still estimated from photos: how steeply the web's lower edge rises towards the tip, where the web sits left/right of the column centre, the width of the flat strip, the desktop thickness, and the rail (assembly view only). The hanger tolerates a few millimetres of difference: it simply sits a little higher or lower on the web.
-- The file stops with a message if the subwoofer or the strap would touch the PC or its top bracket, the subwoofer sticks out behind the desktop, the jaws are not on the bracket or the web is too shallow there, the jaws, the strap bar or the safety tunnel do not fit on the deck, the safety strap is too close to the bracket's tip, or the bolts have the wrong length. When rendering it echoes the length of both straps, the subwoofer's height above the floor and how much of the web the jaws grip.
-- Set `view = "assembly"` to preview everything in place, with the PC holder, PC, desk leg, desktop, rail and bracket; set `desk_top = 1080` for the standing height
-
-**Hardware:** two M5 × 25 mm bolts with washers and two M5 nuts, one 38 mm wide strap with a buckle or Velcro, about 1.2 m long (the exact length is echoed when rendering), a short Velcro strap for the safety loop (20 mm wide, at most 2 mm thick, about 30 cm), 1 mm solid rubber (on both jaws), 2 mm felt (under the deck).
-
-**Printing:** PETG, no supports, with the same settings as the PC holder's arms and caps. The fixed jaw stands upright, so the subwoofer's weight pulls across its layers, and these settings make the jaw almost solid. In Bambu Studio they are in the **Prepare** tab, right-hand panel, **Process** (switch on **Advanced** if a setting is hidden):
-
-| Setting | Value | Where in Bambu Studio |
-|---|---|---|
-| Filament | PETG | Filament list, left panel |
-| Layer height | 0.2 mm | Process → Quality |
-| Wall loops | 5 | Process → Strength → Walls |
-| Top shell layers | 5 | Process → Strength → Top/bottom shells |
-| Bottom shell layers | 5 | Process → Strength → Top/bottom shells |
-| Sparse infill density | 40 % | Process → Strength → Sparse infill |
-| Sparse infill pattern | Gyroid | Process → Strength → Sparse infill |
-| Enable support | off | Process → Support |
-
-Keep the print orientation of the exported parts: the hanger flat on its deck with the fixed jaw standing up, the loose jaw flat on the face that touches the web, nut pockets up (press the nuts in after printing). The safety tunnel's roof prints as a short bridge with the default bridge settings. Both parts fit on one plate; on a smooth PEI plate, put glue stick under the deck so the PETG does not stick too hard. `view = "print"` shows both parts (221 × 207 mm); `"hanger"` or `"jaw"` exports one part.
-
-**Bambu Studio project:** [`3mf/flexispot-subwoofer-holder.3mf`](3mf/flexispot-subwoofer-holder.3mf) has the hanger and the loose jaw in print orientation, one per plate, with the PC holder's settings (50 % infill). It is set up for a Bambu Lab X2D with a 0.4 mm nozzle and Bambu PETG Basic; for another printer, pick yours in the **Prepare** tab and keep the changed process settings when Bambu Studio asks. Not test-printed yet.
-
-**Mounting:**
+**Mounting** (the [guide](https://barokai.github.io/open-scad-models/docs/flexispot-subwoofer-cradle.html) has the sketches):
 
 1. Press the nuts into the pockets of the loose jaw. Stick rubber onto the inner faces of both jaws, above the ledge, and felt under the deck.
 2. Put the bolts through the fixed jaw and the loose jaw and turn them a few turns into the nuts, leaving the jaws far enough apart for the web and the rubber.
-3. Lift the hanger from below so the web of the L bracket slides between the jaws, the bolts just below its lower edge and the strap bar about 190 mm behind the column centre (the middle of the subwoofer). Tighten the bolts evenly until the loose jaw sits on the ledge.
-4. Thread the short Velcro strap through the tunnel behind the jaws, up both sides of the bracket and between its flat strip and the desktop, and close it so it is just slack.
+3. Lift the hanger from below so the web of the left leg's L bracket slides between the jaws, the fixed jaw on the outside, the bolts just below the web's lower edge and the strap bars about 190 mm behind the column centre (the middle of the subwoofer). Tighten the bolts evenly until the loose jaw sits on the ledge.
+4. Thread the short Velcro strap through the tunnel behind the jaws, round the bracket and between its flat strip and the desktop, and close it so it is just slack.
 5. Pull down on the hanger with about 10 kg before the subwoofer goes in.
-6. Thread the strap around the left bar, hold the subwoofer up against the deck with the driver to the left, run the strap down, under it and up, and close it around the right bar.
-7. Lower and raise the desk once and check that nothing touches the PC, its top bracket or the column.
+6. Thread the two rings onto the end of the back strap and stick about 5 cm back onto itself. Hook the other end round the bar on the jack side and the front strap round the bar on the fabric side.
+7. Hold the subwoofer up against the deck, fabric front to the left and jacks to the middle of the desk, and rest it on a box so its top presses against the felt. Run the back strap down the jack side, under the subwoofer and up the front; thread the front strap through both rings, back over the first and through the second, pull the tail up hard and press it on.
+8. Push down on the front edge of the subwoofer: the deck must stay level. Lower and raise the desk once and check the cables.
 
 ## Usage
 

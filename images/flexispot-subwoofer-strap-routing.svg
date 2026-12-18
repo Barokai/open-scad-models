@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" width="680" height="480" role="img" aria-labelledby="t d">
+<title id="t">Strap routing round the hanger and subwoofer, seen from the seat</title>
+<desc id="d">The back strap hooks round the bar on the jack side, runs down the jack side, under the subwoofer and up the fabric front to two rings in the lower third. The front strap hooks round the bar on the fabric side, runs down the fabric front, through the rings, and its tail is pulled back up. The bracket and jaws in the middle block any strap over the top.</desc>
+<style>.bg{fill:#f6f3ee}.t{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1b1917}.ts{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5b554d}.box{fill:#e2ddd4;stroke:#8a8278;stroke-width:.75}.ink{fill:#2c2a27}.inks{stroke:#2c2a27}.lead{stroke:#8a8278;stroke-width:.75;stroke-dasharray:4 3;fill:none}.guide{stroke:#8a8278;stroke-width:.75;stroke-dasharray:4 4;fill:none}.pr{fill:#f3b98c;stroke:#c24a00;stroke-width:.75}.prs{stroke:#c24a00}.sa{stroke:#b8141c}.sb{stroke:#7a3fc4}.ar{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}@media (prefers-color-scheme:dark){.bg{fill:#272421}.t{fill:#f1ece4}.ts{fill:#b5ada2}.box{fill:#3a3632}.ink{fill:#e0dad0}.inks{stroke:#e0dad0}.pr{fill:#6b3410;stroke:#ff8a3c}.prs{stroke:#ff8a3c}.sa{stroke:#ff5b5b}.sb{stroke:#b98cff}}</style>
+<rect class="bg" width="680" height="480" rx="8"/>
+<rect class="box" x="150" y="40" width="410" height="20" rx="3"/>
+<rect class="ink" x="330" y="60" width="4" height="76"/>
+<rect class="pr" x="318" y="72" width="11" height="50"/><rect class="pr" x="335" y="72" width="11" height="50"/>
+<rect class="pr" x="222" y="136" width="11" height="10"/><rect class="pr" x="239" y="136" width="197" height="10"/><rect class="pr" x="442" y="136" width="11" height="10"/>
+<rect class="box" x="241" y="150" width="194" height="265" rx="3"/>
+<path class="sb" d="M444 232 L444 172 L457 152 L457 131 L439.5 131 L439.5 419 L238 419 L238 336" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path class="sa" d="M232 232 L232 172 L218 152 L218 131 L235.5 131 L235.5 338 Q235.5 344 230 344 Q227 344 227 338 L227 266" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<line class="sa ar" x1="227" y1="262" x2="227" y2="246"/><path class="sa ar" d="M221 252 L227 244 L233 252"/>
+<g class="inks" stroke-width="3" stroke-linecap="round"><line x1="224" y1="327" x2="245" y2="327"/><line x1="224" y1="333" x2="245" y2="333"/></g>
+<text class="ts" x="338" y="270" text-anchor="middle">Subwoofer</text>
+<line class="lead" x1="216" y1="190" x2="196" y2="190"/><text class="ts" x="40" y="186">Front strap (red): hooks</text><text class="ts" x="40" y="202">round the bar, tail stuck on</text>
+<line class="lead" x1="222" y1="256" x2="196" y2="256"/><text class="ts" x="40" y="260">Pull the tail up</text>
+<line class="lead" x1="222" y1="330" x2="196" y2="330"/><text class="ts" x="40" y="326">Two rings on the back strap,</text><text class="ts" x="40" y="342">lower third of the front</text>
+<line class="lead" x1="236" y1="390" x2="196" y2="390"/><text class="ts" x="40" y="394">Fabric front</text>
+<line class="lead" x1="346" y1="96" x2="470" y2="96"/><text class="ts" x="474" y="92">Bracket and jaws:</text><text class="ts" x="474" y="108">no strap over the top</text>
+<line class="lead" x1="459" y1="190" x2="470" y2="190"/><text class="ts" x="474" y="186">Back strap (purple): hooks</text><text class="ts" x="474" y="202">round the bar, tail stuck on</text>
+<line class="lead" x1="441" y1="300" x2="470" y2="300"/><text class="ts" x="474" y="304">Jack side</text>
+<line class="lead" x1="340" y1="421" x2="340" y2="438"/><text class="ts" x="340" y="454" text-anchor="middle">The back strap runs under the subwoofer</text>
+</svg>
